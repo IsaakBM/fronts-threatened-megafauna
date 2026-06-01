@@ -1,0 +1,63 @@
+.Rhistory
+.RData
+.Ruserdata/
+.Rproj.user/
+.DS_Store
+**/.DS_Store
+
+# Logs and local scratch
+*.log
+*.tmp
+~$*
+logs/
+
+# Raw or derived assets intentionally excluded from the paper compendium
+data/raw/fronts/thermal/*
+!data/raw/fronts/thermal/README.md
+data/raw/fronts/dynamical/*
+!data/raw/fronts/dynamical/README.md
+data/raw/fishing/*
+!data/raw/fishing/README.md
+data/raw/species/*
+!data/raw/species/README.md
+
+data/processed/fronts/*
+!data/processed/fronts/README.md
+data/processed/fishing/*
+!data/processed/fishing/README.md
+data/processed/species/*
+!data/processed/species/README.md
+
+# Very large products and paper figure renders can be added selectively later
+outputs/figures/main/*
+!outputs/figures/main/.gitkeep
+outputs/figures/supplement/*
+!outputs/figures/supplement/.gitkeep
+outputs/tables/main/*
+!outputs/tables/main/.gitkeep
+outputs/tables/supplement/*
+!outputs/tables/supplement/.gitkeep
+
+
+# Curated manuscript assets that should remain trackable
+!outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL.png
+!outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL_cropped.png
+!outputs/tables/main/area_stats_inside_outside_by_lat_band.csv
+!outputs/tables/main/fronts_analysis_tables.xlsx
+
+# Keep only the selected derived products copied into this compendium
+outputs/fsle_front_polygons/*
+!outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds
+outputs/thermal_front_polygons/*
+!outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds
+outputs/fsle_quartiles_global/*
+!outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q1_pct.tif
+!outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q2_pct.tif
+!outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q3_pct.tif
+outputs/boundaries/*
+!outputs/boundaries/longhurst_prov_lookup.csv
+!outputs/boundaries/longhurst_prov_id_fslegrid.tif
+outputs/*.rds
+!outputs/combined_masked_sum_spsN.rds
+outputs/*.tif
+!outputs/count_per_pixel_birdlife_plus_sdms.tif
