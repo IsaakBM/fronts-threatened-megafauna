@@ -12,7 +12,7 @@ structure, and reproducibility documentation for the manuscript:
 
 > *Ocean Fronts Concentrate Fishing Pressure on Threatened Megafauna*  
 > Lee Hannah, Sarayu Ramnath, Kylie L. Scales, Vincent Rossi, Ana Sequeira, Tammy E. Davies, Elliott Hazen, Daniel Dunn, Peter I. Miller, Sophie Laran, Valeria Falabella, Lenaya-Aiden Gonzales, Isaac Brito-Morales  
-> Prepared as a paper-submission research compendium.  
+> Prepared for submission to *Proceedings of the National Academy of Sciences* (PNAS).  
 > Working repository title: `fronts-threatened-megafauna`
 
 The repository is intentionally curated from the larger working repository
