@@ -11,6 +11,7 @@ This repository contains the curated R code, workflow scripts, output
 structure, and reproducibility documentation for the manuscript:
 
 > *Ocean Fronts Concentrate Fishing Pressure on Threatened Megafauna*  
+> Lee Hannah, Sarayu Ramnath, Kylie L. Scales, Vincent Rossi, Ana Sequeira, Tammy E. Davies, Elliott Hazen, Daniel Dunn, Peter I. Miller, Sophie Laran, Valeria Falabella, Lenaya-Aiden Gonzales, Isaac Brito-Morales  
 > Prepared as a paper-submission research compendium.  
 > Working repository title: `fronts-threatened-megafauna`
 

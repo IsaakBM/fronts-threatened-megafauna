@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "Ocean Fronts Concentrate Fishing Pressure on Threatened Megafauna"
+abstract: "Curated paper compendium for global analyses of threatened megafauna exposure to fishing pressure inside and outside persistent ocean fronts."
+type: software
+authors:
+  - family-names: Hannah
+    given-names: Lee
+  - family-names: Ramnath
+    given-names: Sarayu
+  - family-names: Scales
+    given-names: Kylie L.
+  - family-names: Rossi
+    given-names: Vincent
+  - family-names: Sequeira
+    given-names: Ana
+  - family-names: Davies
+    given-names: Tammy E.
+  - family-names: Hazen
+    given-names: Elliott
+  - family-names: Dunn
+    given-names: Daniel
+  - family-names: Miller
+    given-names: Peter I.
+  - family-names: Laran
+    given-names: Sophie
+  - family-names: Falabella
+    given-names: Valeria
+  - family-names: Gonzales
+    given-names: Lenaya-Aiden
+  - family-names: Brito-Morales
+    given-names: Isaac
+repository-code: "https://github.com/ibrito/fronts-threatened-megafauna"
+license: MIT
+keywords:
+  - ocean fronts
+  - threatened megafauna
+  - fishing pressure
+  - marine conservation
+  - fsle
