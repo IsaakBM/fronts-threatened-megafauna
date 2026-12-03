@@ -1,0 +1,7 @@
+# Copy to .Renviron and set paths for the machine running the workflow.
+# On a laptop use a local copy of the release tree or a small pilot fixture.
+ROADMAP_DATA_ROOT=/home/sandbox-sparc/fronts-threatened-megafauna-data
+# Optional parent directory for run outputs. On GRIT use the shared runs root.
+# ROADMAP_RUN_ROOT=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
+# Prefer SLURM_TMPDIR for jobs when available. Set this fallback per account.
+# ROADMAP_SCRATCH_ROOT=/home/hpc-scratch/your-username/fronts-threatened-megafauna

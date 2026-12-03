@@ -148,6 +148,8 @@ Important: some inherited scripts still contain HPC assumptions and external-dat
 
 ## Documentation Index
 
+- [Brief Report baseline](docs/brief_report_baseline.md)
+- [Full paper data handoff](docs/full_paper_data_handoff.md)
 - `docs/workflow_overview.md`: plain-language workflow summary
 - `docs/script_inventory.md`: retained script inventory and rationale
 - `docs/data_sources.md`: source, owner, access, and exclusion notes
