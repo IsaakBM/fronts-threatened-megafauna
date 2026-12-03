@@ -40,7 +40,7 @@ echo "Working dir: $(pwd)"
 echo "Job started at: $(date)"
 echo
 
-Rscript scripts/analysis/analysis/09_plot_main_figure.R
+Rscript scripts/pipeline/09_plot_main_figure.R
 
 echo
 echo "Job finished at: $(date)"

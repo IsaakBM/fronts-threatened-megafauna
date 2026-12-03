@@ -46,7 +46,7 @@ else
 fi
 
 # --- Run R aggregation (writes per-gear TSV shards) ---
-PARQUET_PATH="$LOCAL" Rscript scripts/analysis/analysis/01_aggregate_fishing_effort.R
+PARQUET_PATH="$LOCAL" Rscript scripts/pipeline/01_aggregate_fishing_effort.R
 
 # --- Make one big TXT per gear (merge that gear's shards only; recurse into band subfolders) ---
 for d in outputs/agg_cell_*_tsv; do

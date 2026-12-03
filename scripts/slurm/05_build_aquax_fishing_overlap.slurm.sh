@@ -24,6 +24,6 @@ export OPENBLAS_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 export MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 
 # Run the R script (absolute path to avoid ambiguity)
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/analysis/05_build_aquax_fishing_overlap.R
+Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/05_build_aquax_fishing_overlap.R
 
 echo "[SLURM] Job finished at: $(date)"

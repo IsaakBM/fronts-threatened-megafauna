@@ -19,6 +19,6 @@ echo "[SLURM] Job started at: $(date)"
 export RENV_CONFIG_AUTOLOADER_ENABLED=FALSE
 
 # Run the R script (absolute path to avoid ambiguity)
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/analysis/02_compute_fsle_persistence_global.R
+Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/02_compute_fsle_persistence_global.R
 
 echo "[SLURM] Job finished at: $(date)"

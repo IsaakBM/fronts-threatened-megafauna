@@ -17,7 +17,7 @@ This inventory lists the curated scripts retained from `gfw_roadmap`.
 | `longhurst_fsle_grid.R` | Longhurst-to-FSLE grid alignment |
 | `earth_outline_robinson.R` | Robinson outline helper |
 
-## Pipeline scripts in `scripts/analysis/`
+## Pipeline scripts in `scripts/pipeline/`
 
 | Step | File | Role |
 | ---: | --- | --- |
@@ -31,10 +31,10 @@ This inventory lists the curated scripts retained from `gfw_roadmap`.
 | 8 | `08_summarize_latitude_bands.R` | Latitude-band summary tables |
 | 9 | `09_plot_main_figure.R` | Main paper figure |
 
-## Cluster runners in `scripts/slurm/`
+## Cluster workers in `scripts/slurm/`
 
-These SLURM launchers mirror the numbered analysis scripts and are kept under
-`scripts/` so that all runnable entrypoints live in one place.
+These workers call the inherited numbered R scripts in `scripts/pipeline/`.
+The full-paper launchers and release integration are pending.
 
 ## Archived branch
 

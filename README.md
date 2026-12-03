@@ -20,21 +20,22 @@ The repository is intentionally curated from the larger working repository
 excluding exploratory code, legacy scripts, oversized raw inputs, and
 non-redistributable source data.
 
-## Purpose
+## Workflow map
 
-The workflow quantifies where threatened marine megafauna are exposed to
-fishing gear and evaluates how that exposure is associated with persistent
-thermal and velocity ocean fronts at the global scale.
+The [full-paper data handoff](docs/full_paper_data_handoff.md) will provide the
+prepared GFW, species, and front layers. The numbered scripts below document the
+inherited workflow. Their full-paper inputs and settings are still under review.
 
-At a high level, the workflow:
+| Stage | Status | Entry points | Inputs | Output location |
+| --- | --- | --- | --- | --- |
+| Data release | Full-paper pin pending. The data-prep repository owns the build. | [Release pin](config/data-release.env) · [Data handoff](docs/full_paper_data_handoff.md) | Validated GFW, species, and front products | Shared data release on GRIT |
+| Historical GFW and front preparation | Brief Report reference. | [GFW](scripts/pipeline/01_aggregate_fishing_effort.R) · [FSLE](scripts/pipeline/02_compute_fsle_persistence_global.R) · [Front polygons](scripts/pipeline/03_build_front_hotspot_polygons.R) | Historical Parquet, AVISO stacks, and Miller climatology | Historical per-gear effort and front products |
+| Species exposure | Inherited code. Full-paper cohort and map-source decisions pending. | [BirdLife](scripts/pipeline/04_build_birdlife_fishing_overlap.R) · [AquaX](scripts/pipeline/05_build_aquax_fishing_overlap.R) · [Count raster](scripts/pipeline/06_count_species_exposure.R) | Species layers, per-gear effort, and the species and gear crosswalk | Historical species overlays and [exposure-count raster](outputs/count_per_pixel_birdlife_plus_sdms.tif) |
+| Front comparisons | Inherited code. Full-paper ocean mask and exposure definitions pending. | [Inside and outside area](scripts/pipeline/07_summarize_inside_outside_area.R) · [Latitude bands](scripts/pipeline/08_summarize_latitude_bands.R) | Exposure-count raster and front masks | [Brief Report tables](outputs/tables/main/) |
+| Manuscript figure | Brief Report reference. Full-paper figures pending. | [Global map](scripts/pipeline/09_plot_main_figure.R) | Exposure-count raster and front polygons | [Brief Report figures](outputs/figures/main/) |
 
-1. Aggregates Global Fishing Watch fishing effort by grid cell and gear.
-2. Builds global persistence products for velocity fronts from FSLE.
-3. Derives hotspot polygons for velocity and thermal front persistence.
-4. Masks fishing effort by threatened megafauna range maps.
-5. Counts species exposed to fishing gear per grid cell.
-6. Produces summary tables and paper figures comparing exposure inside and
-   outside high front persistence areas.
+See the [script inventory](docs/script_inventory.md) for the file-by-file list and
+the [Brief Report baseline](docs/brief_report_baseline.md) for the archived inputs.
 
 ## Submission Scope
 
@@ -60,8 +61,9 @@ fronts-threatened-megafauna/
   .gitignore
   R/                              # Reusable functions curated from gfw_roadmap
   scripts/
-    analysis/                     # Thin numbered analysis entrypoints
-    slurm/                        # SLURM / cluster runners
+    pipeline/                     # Numbered R entry points
+    slurm/                        # Slurm workers
+  config/                         # Data release pin
   archive/
     bioregional_front_persistence/ # Trial branch not retained in final paper workflow
   data/
@@ -80,25 +82,6 @@ fronts-threatened-megafauna/
 
 The working manuscript `.docx` is intentionally not included. See
 `manuscript/README.md` for manuscript linkage notes.
-
-## Core Workflow Included Here
-
-The scripts below were retained because they map to the paper’s main
-analytical flow and outputs.
-
-| Step | Script | Main role |
-| ---: | --- | --- |
-| 1 | `scripts/analysis/01_aggregate_fishing_effort.R` | Aggregate fishing hours by grid cell and gear. |
-| 2 | `scripts/analysis/02_compute_fsle_persistence_global.R` | Build global FSLE persistence rasters. |
-| 3 | `scripts/analysis/03_build_front_hotspot_polygons.R` | Generate thermal and velocity front hotspot polygons. |
-| 4 | `scripts/analysis/04_build_birdlife_fishing_overlap.R` | Build BirdLife-based fishing exposure rasters. |
-| 5 | `scripts/analysis/05_build_aquax_fishing_overlap.R` | Build AquaX SDM-based fishing exposure rasters. |
-| 6 | `scripts/analysis/06_count_species_exposure.R` | Count exposed species per grid cell across BirdLife and SDM outputs. |
-| 7 | `scripts/analysis/07_summarize_inside_outside_area.R` | Produce area-based inside/outside summaries. |
-| 8 | `scripts/analysis/08_summarize_latitude_bands.R` | Produce latitude-band summary tables. |
-| 9 | `scripts/analysis/09_plot_main_figure.R` | Generate the paper’s main global inside/outside figure. |
-
-For detailed per-file notes, see `docs/script_inventory.md`.
 
 ## Data Availability and Restrictions
 
@@ -141,8 +124,8 @@ These are excluded by design. See:
 
 ## How To Use This Repository
 
-Open `fronts-threatened-megafauna.Rproj` in RStudio and review the scripts in
-numeric order. The analysis is designed around project-root execution.
+Open `fronts-threatened-megafauna.Rproj` in RStudio and start with the workflow
+map above. The inherited scripts resolve paths from the repository root.
 
 Important: some inherited scripts still contain HPC assumptions and external-data dependencies. These are documented in `docs/known_issues_and_assumptions.md`.
 

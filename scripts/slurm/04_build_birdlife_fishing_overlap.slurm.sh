@@ -32,6 +32,6 @@ export MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 mkdir -p /home/sandbox-sparc/fronts-threatened-megafauna/logs
 
 # Run the BirdLife R workflow
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/analysis/04_build_birdlife_fishing_overlap.R
+Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/04_build_birdlife_fishing_overlap.R
 
 echo "[SLURM] Job finished at: $(date)"

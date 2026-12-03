@@ -28,6 +28,6 @@ export MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK}
 mkdir -p /home/sandbox-sparc/fronts-threatened-megafauna/logs
 
 # Run the R script
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/analysis/06_count_species_exposure.R
+Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/06_count_species_exposure.R
 
 echo "[SLURM] Job finished at: $(date)"
