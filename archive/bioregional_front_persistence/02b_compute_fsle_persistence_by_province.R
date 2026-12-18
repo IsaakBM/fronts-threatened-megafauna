@@ -42,15 +42,15 @@ suppressPackageStartupMessages({
 
 # --- 3) Load project code ----------------------------------------------------
 # Keep these light and fast. Adjust as needed.
-# if (file.exists("R/load_packages.R")) {
-#   source("R/load_packages.R")
+# if (file.exists("archive/brief_report/R/load_packages.R")) {
+#   source("archive/brief_report/R/load_packages.R")
 # }
-if (file.exists("R/utils_helpers.R")) {
-  source("R/utils_helpers.R")
+if (file.exists("archive/brief_report/R/utils_helpers.R")) {
+  source("archive/brief_report/R/utils_helpers.R")
 }
 
 # Main FSLE function file (your final filename)
-source("R/fsle_quartiles_provinces_hpc.R")
+source("archive/bioregional_front_persistence/R/fsle_quartiles_provinces_hpc.R")
 
 # --- 4) Define inputs, outputs, and cores ------------------------------------
 fsle_dir <- "/home/sandbox-sparc/AVISO_monthly_rs"

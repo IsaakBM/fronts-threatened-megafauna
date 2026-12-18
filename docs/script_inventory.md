@@ -1,44 +1,29 @@
-# Script Inventory
+# Script inventory
 
-This inventory lists the curated scripts retained from `gfw_roadmap`.
+## Active analysis
 
-## Reusable functions in `R/`
+| Step | R entry point | GRIT runner | Product |
+| --- | --- | --- | --- |
+| 02 | [FSLE persistence](../scripts/pipeline/02_compute_fsle_persistence_global.R) | [Dry-run launcher](../scripts/runners/run_02_compute_fsle_persistence_global.sh) | Optional raw AVISO rebuild and daily-layer inventory |
+| 03 | [Front masks](../scripts/pipeline/03_build_front_hotspot_polygons.R) | [Dry-run launcher](../scripts/runners/run_03_build_front_hotspot_polygons.sh) | Aligned velocity, thermal, union, and ocean masks |
+| 06 | [Species exposure](../scripts/pipeline/06_count_species_exposure.R) | [Dry-run launcher](../scripts/runners/run_06_count_species_exposure.sh) | Exposure count raster and species-level QA |
+| 07 | [Area summaries](../scripts/pipeline/07_summarize_inside_outside_area.R) | [Dry-run launcher](../scripts/runners/run_07_summarize_inside_outside_area.sh) | Combined and individual front comparisons by latitude band |
+| 09 | [Figure 1](../scripts/pipeline/09_plot_main_figure.R) | [Dry-run launcher](../scripts/runners/run_09_plot_main_figure.sh) | Robinson-projected map of exposed species |
 
-| File | Role |
-| --- | --- |
-| `load_packages.R` | Central package loader and `renv`-friendly setup |
-| `utils_helpers.R` | Shared helper utilities |
-| `aggregate_gfw_by_cell_hpc.R` | GFW aggregation by cell and gear |
-| `fsle_quartiles_global_hpc.R` | Global FSLE quartile persistence |
-| `fsle_quartiles_provinces_hpc.R` | Province-relative FSLE quartile persistence |
-| `front_hotspot_polygons.R` | Front hotspot polygon generation |
-| `birdlife_gfw_fishing_effort.R` | BirdLife x GFW exposure rasters |
-| `sdm_gfw_fishing_effort.R` | AquaX SDM x GFW exposure rasters |
-| `longhurst_fsle_grid.R` | Longhurst-to-FSLE grid alignment |
-| `earth_outline_robinson.R` | Robinson outline helper |
+The [Slurm workers](../scripts/slurm/) match the five entry points by filename.
+The [submission helper](../scripts/runners/analysis_job.sh) formats and previews
+the command. The [worker helper](../scripts/slurm/analysis_job.sh) manages scratch
+and publishes the completed stage output.
 
-## Pipeline scripts in `scripts/pipeline/`
+## Active R functions
 
-| Step | File | Role |
-| ---: | --- | --- |
-| 1 | `01_aggregate_fishing_effort.R` | Aggregate GFW effort |
-| 2 | `02_compute_fsle_persistence_global.R` | Global FSLE persistence |
-| 3 | `03_build_front_hotspot_polygons.R` | Thermal and velocity hotspot polygons |
-| 4 | `04_build_birdlife_fishing_overlap.R` | BirdLife exposure rasters |
-| 5 | `05_build_aquax_fishing_overlap.R` | AquaX exposure rasters |
-| 6 | `06_count_species_exposure.R` | Species count raster generation |
-| 7 | `07_summarize_inside_outside_area.R` | Area statistics |
-| 8 | `08_summarize_latitude_bands.R` | Latitude-band summary tables |
-| 9 | `09_plot_main_figure.R` | Main paper figure |
+- [Shared arguments, grids, and run records](../R/roadmap_analysis.R)
+- [Global FSLE quartile persistence](../R/fsle_quartiles_global_hpc.R)
+- [Front polygon preparation](../R/front_hotspot_polygons.R)
 
-## Cluster workers in `scripts/slurm/`
+## Archived code
 
-These workers call the inherited numbered R scripts in `scripts/pipeline/`.
-The full-paper launchers and release integration are pending.
-
-## Archived branch
-
-| File | Role |
-| --- | --- |
-| `archive/bioregional_front_persistence/02b_compute_fsle_persistence_by_province.R` | Discarded bioregional / Longhurst-style FSLE trial |
-| `archive/bioregional_front_persistence/02b_compute_fsle_persistence_by_province.slurm.sh` | Cluster runner for the archived trial |
+Steps 01, 04, 05, and 08 and their legacy helpers are in the
+[Brief Report archive](../archive/brief_report/README.md). The
+[bioregional archive](../archive/bioregional_front_persistence/README.md) holds
+the separate Longhurst trial.

@@ -1,16 +1,14 @@
-# Outputs
+# Tracked reference inputs and historical outputs
 
-This repository uses a paper-submission output layout:
+| Location | Role |
+| --- | --- |
+| [Velocity polygons](fsle_front_polygons/) and [thermal polygons](thermal_front_polygons/) | Verified inputs used by the active front-preparation stage |
+| [Global FSLE quartile rasters](fsle_quartiles_global/) | Archived persistence products. Q3 supports reconstruction of the verified velocity mask. |
+| [Main figures](figures/main/) and [main tables](tables/main/) | Brief Report comparison assets |
+| [Historical count raster](count_per_pixel_birdlife_plus_sdms.tif) and [combined count RDS](combined_masked_sum_spsN.rds) | Historical exposure derivatives |
+| [Boundaries](boundaries/) | Historical Longhurst trial inputs |
 
-- `outputs/figures/main/`
-- `outputs/figures/supplement/`
-- `outputs/tables/main/`
-- `outputs/tables/supplement/`
-
-The goal is to keep only manuscript-relevant products here, not exploratory
-versions, scratch renders, or repeated hand-labeled variants.
-
-
-This compendium also retains a small number of non-figure derived products in their original relative locations under `outputs/` so that the curated analysis scripts still point to recognizable paper inputs. These include canonical front polygons, global FSLE persistence rasters, boundary helpers, and the main species-exposure raster products.
-
-Omitted bulky intermediates and species-by-species outputs can be requested from Isaac Brito Morales (ibrito@conservation.org). Thermal source data remain restricted and require permission from Peter Miller (PIM@pml.ac.uk).
+The [Brief Report baseline](../docs/brief_report_baseline.md) lists the archived
+reference checksums. The current workflow writes new run directories under
+shared GRIT storage. See the [GRIT run guide](../docs/roadmap-analysis-on-grit.md)
+for the locations and dry-run commands.

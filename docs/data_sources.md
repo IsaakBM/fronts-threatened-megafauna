@@ -32,9 +32,12 @@ For each external dataset, record:
 - regeneration notes
 
 
-## Included derived products in this compendium
+## Verified front inputs and historical reference products
 
-The curated paper repo retains a focused subset of manuscript-linked derived products:
+The velocity and thermal polygons are active analysis inputs. The Q3 raster
+provides the archived velocity-polygon reconstruction input. The remaining
+products below support historical comparisons. The
+[full-paper handoff](full_paper_data_handoff.md) identifies the active species data.
 
 - `outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL.png`
 - `outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL_cropped.png`

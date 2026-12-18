@@ -1,19 +1,13 @@
-# Known Issues and Assumptions
+# Known issues and assumptions
 
-This curated compendium intentionally preserves some inherited code behavior
-from the working repository rather than silently rewriting methods.
-
-## Current known issues
-
-- Several retained scripts still use absolute HPC paths.
-- Output filenames in the working repository evolved across variants and may
-  require one final standardization pass before public release.
-- Some scripts assume externally generated intermediate products already exist.
-- The main figure script has accrued several user-facing toggles for paper
-  styling; these should be frozen before archival release.
-
-## Working assumption
-
-The scientific logic in the retained scripts is closer to final than the
-repository architecture is. This compendium therefore prioritizes curation and
-documentation over algorithmic rewrites.
+- The current analysis takes explicit paths to the verified working species
+  batch. The [formal release pin](full_paper_data_handoff.md) is pending.
+- The verified pilot used the archived front polygons. A raw AVISO rebuild uses
+  the registered January 1994–August 2022 inventory, with June–December 1998
+  missing. The raw rebuild remains separate from the main analysis.
+- The default ocean mask uses the medium-resolution Natural Earth geometry
+  available in the job's R environment. Reuse the same prepared front and ocean
+  masks for comparisons that require identical cell assignments.
+- The [historical scripts](../archive/brief_report/README.md) preserve their
+  site-specific paths and package assumptions. Their outputs have the historical
+  exposure and area conventions documented in the [baseline](brief_report_baseline.md).

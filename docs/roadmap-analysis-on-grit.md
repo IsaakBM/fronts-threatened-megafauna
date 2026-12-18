@@ -2,6 +2,22 @@
 
 Run the launchers from the analysis checkout. Each launcher previews its inputs, output path, and Slurm command by default. Set `DRY_RUN=0` for an authorized submission. Give each stage a new output directory under the shared run root. Workers use job scratch for R and terra intermediates and publish completed outputs together. Set `ROADMAP_SLURM_EXCLUDE=hpc-06.grit.ucsb.edu` to exclude that node.
 
+## Run paths
+
+Use a new run ID for each analysis. The completed three-species pilot is in
+`/home/sandbox-sparc/fronts-threatened-megafauna-data/runs/fronts-analysis-pilot-acfe337/`.
+It includes the verified front and ocean masks. Reuse that exact mask directory
+for the 106-species run when comparing it to the pilot.
+
+```bash
+run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
+run_dir="$run_root/fronts-analysis-106-$(git rev-parse --short HEAD)"
+front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
+```
+
+To prepare a new front-mask set, run step 03 and set `front_dir="$run_dir/fronts"`
+before previewing steps 07 and 09.
+
 ## 1. Velocity persistence
 
 ```bash
@@ -38,7 +54,7 @@ The pilot uses Fiji Petrel, Craveri’s Murrelet, and Longhead Eagle Ray. Use `-
 
 ```bash
 bash scripts/runners/run_07_summarize_inside_outside_area.sh \
-  "$run_dir/tables" "$run_dir/fronts" "$run_dir/exposure"
+  "$run_dir/tables" "$front_dir" "$run_dir/exposure"
 ```
 
 The table contains one row per front definition, zone, and latitude band. It reports ocean area, exposed area, species-area totals, exposed-area proportions, and area-weighted mean exposed species. The combined mask defines the primary comparison. Velocity and thermal layers support the individual comparisons.
@@ -47,7 +63,7 @@ The table contains one row per front definition, zone, and latitude band. It rep
 
 ```bash
 bash scripts/runners/run_09_plot_main_figure.sh \
-  "$run_dir/figure" "$run_dir/fronts" "$run_dir/exposure"
+  "$run_dir/figure" "$front_dir" "$run_dir/exposure"
 ```
 
 The 14 × 7 inch PNG uses the same classification as the tables. It displays the categorical raster in Robinson projection with shared richness breaks, color inside fronts, grayscale outside, and separate velocity and thermal outlines. Simplification and latitude limits apply to the display.

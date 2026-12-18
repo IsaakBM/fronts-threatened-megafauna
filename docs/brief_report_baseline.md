@@ -1,6 +1,10 @@
 # Brief Report baseline
 
 This baseline preserves the April draft figure and historical table lineage for comparison with the full paper. The exact PNAS submission upload for manuscript 2026-19804 remains unverified.
+The [Brief Report code archive](../archive/brief_report/README.md) describes the
+superseded scripts and the historical checkout for reruns. The main table used
+the historical full-grid area denominator. The active full-paper summaries use
+ocean-only area.
 
 | Reference | Git revision |
 | --- | --- |

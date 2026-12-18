@@ -1,14 +1,13 @@
-# Bioregional Front Persistence Trial
+# Bioregional front persistence trial
 
-This folder preserves a trial analysis branch that computed front persistence relative to bioregional / Longhurst-style provinces.
+This archived experiment calculated velocity-front persistence relative to
+Longhurst provinces. The full-paper workflow uses global daily quartiles.
 
-Why it is archived:
+- [Trial R entry point](02b_compute_fsle_persistence_by_province.R) and
+  [historical Slurm worker](02b_compute_fsle_persistence_by_province.slurm.sh)
+- [Province-relative persistence](R/fsle_quartiles_provinces_hpc.R) and
+  [Longhurst grid alignment](R/longhurst_fsle_grid.R)
+- [Historical Longhurst boundary products](../../outputs/boundaries/)
 
-- it was explored as a possible paper analysis branch
-- it was not retained in the final paper workflow
-- the main paper compendium does not depend on these files
-
-Files retained here:
-
-- `02b_compute_fsle_persistence_by_province.R`
-- `02b_compute_fsle_persistence_by_province.slurm.sh`
+The trial retains its historical external data paths and uses legacy setup
+helpers from the [Brief Report archive](../brief_report/README.md).

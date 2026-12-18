@@ -15,17 +15,15 @@ structure, and reproducibility documentation for the manuscript:
 > Prepared for submission to *Proceedings of the National Academy of Sciences* (PNAS).  
 > Working repository title: `fronts-threatened-megafauna`
 
-The repository is intentionally curated from the larger working repository
-`gfw_roadmap`. It keeps the core analytical workflow needed for the paper while
-excluding exploratory code, legacy scripts, oversized raw inputs, and
-non-redistributable source data.
+This repository contains the active full-paper workflow and selected historical
+references curated from `gfw_roadmap`. The [Brief Report archive](archive/brief_report/README.md)
+holds the superseded analysis scripts and their helpers.
 
 ## Workflow map
 
 The [GRIT run guide](docs/roadmap-analysis-on-grit.md) gives the dry-run
-commands for the five full-paper R stages. The analysis pilot uses the verified
-species-map batch and archived front definitions while the formal data release
-pin is pending.
+commands for the five full-paper R stages. The current workflow uses the verified species-map batch and
+archived front definitions while the formal data release is pending.
 
 | Stage | Entry point | Products |
 | --- | --- | --- |
@@ -50,8 +48,8 @@ Important exclusions:
   here.
 - Very large raw inputs and bulky intermediate products are **not tracked**
   here, even where Git LFS might technically be possible.
-- Legacy, reprex, and exploratory figure-generation scripts from the original
-  working repository are intentionally excluded.
+- Selected historical scripts are preserved under `archive/`. Exploratory code
+  and examples remain in the original working repository.
 
 ## Repository Layout
 
@@ -61,23 +59,19 @@ fronts-threatened-megafauna/
   fronts-threatened-megafauna.Rproj
   LICENSE
   .gitignore
-  R/                              # Reusable functions curated from gfw_roadmap
+  R/                              # Active analysis functions
   scripts/
-    pipeline/                     # Numbered R entry points
-    slurm/                        # Slurm workers
-  config/                         # Data release pin
+    pipeline/                     # Five numbered R entry points
+    runners/                      # GRIT launchers that default to dry runs
+    slurm/                        # Workers for the active stages
+  config/                         # Future data release pin
   archive/
-    bioregional_front_persistence/ # Trial branch not retained in final paper workflow
+    brief_report/                 # Superseded analysis, workers, and helpers
+    bioregional_front_persistence/ # Historical Longhurst trial
   data/
     raw/                          # Metadata, placeholders, and access notes only
     processed/                    # Small derived products or documented placeholders
-  outputs/
-    figures/
-      main/
-      supplement/
-    tables/
-      main/
-      supplement/
+  outputs/                        # Verified front inputs and Brief Report assets
   docs/                           # Reproducibility and provenance documentation
   manuscript/                     # Manuscript metadata and repo crosswalk only
 ```
@@ -89,10 +83,9 @@ The working manuscript `.docx` is intentionally not included. See
 
 ### Included manuscript-linked derived products
 
-This compendium includes a small set of final manuscript assets and key derived products needed to interpret or reproduce the paper workflow, including:
+The checkout holds verified front inputs and historical products for comparison:
 
-- final main figures under `outputs/figures/main/`
-- final summary tables under `outputs/tables/main/`
+- Brief Report figures and tables under `outputs/figures/main/` and `outputs/tables/main/`
 - canonical front-polygon products under `outputs/fsle_front_polygons/` and `outputs/thermal_front_polygons/`
 - global FSLE persistence rasters under `outputs/fsle_quartiles_global/`
 - key species-exposure derivatives such as `outputs/count_per_pixel_birdlife_plus_sdms.tif`
@@ -114,7 +107,6 @@ Examples from the source working repository that remain excluded include:
 - `data/gfw_data_by_flag_and_gear_v20250820.parquet` (~9.3G)
 - `data/iucn_marine_clean_v02.rds` (~7.3G)
 - `data/fronts_dynamical/dt_global_allsat_madt_fsle_2019-04.tif` (~2.5G)
-- multiple FSLE-derived rasters in the 80–93M range
 - several AquaX SDM files >50M
 - many species-specific intermediate `.rds` products
 
@@ -126,10 +118,9 @@ These are excluded by design. See:
 
 ## How To Use This Repository
 
-Open `fronts-threatened-megafauna.Rproj` in RStudio and start with the workflow
-map above. The inherited scripts resolve paths from the repository root.
-
-Important: some inherited scripts still contain HPC assumptions and external-data dependencies. These are documented in `docs/known_issues_and_assumptions.md`.
+Use the [GRIT run guide](docs/roadmap-analysis-on-grit.md) from the repository
+root. The launchers take explicit input and output paths. On GRIT, each new
+analysis writes a separate directory under the shared run root.
 
 ## Documentation Index
 

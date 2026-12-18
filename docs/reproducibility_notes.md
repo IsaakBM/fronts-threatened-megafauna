@@ -1,30 +1,18 @@
-# Reproducibility Notes
+# Reproducibility notes
 
-## What is directly reproducible from this compendium
+The [GRIT run guide](roadmap-analysis-on-grit.md) describes the complete R
+workflow. Each stage records the analysis revision, input inventory, scientific
+settings, and software versions. The masks, exposure, tables, and figure stages
+also record input SHA-256 hashes. The AVISO rebuild records stack names, sizes,
+and daily-layer counts.
 
-- the curated source code structure
-- the analytical script sequence
-- the manuscript-facing workflow logic
-- the expected directory layout for figures and tables
+The tracked polygons are the reference inputs for the main analysis. The
+archived Q3 raster supports rebuilding the velocity mask. Rebuilding raw FSLE
+or Peter Miller's thermal polygon requires the upstream data listed in
+[Data sources](data_sources.md). Running exposure requires the verified maps
+and species manifest described in the [data handoff](full_paper_data_handoff.md).
+Controlled and oversized upstream inputs live in shared storage.
 
-## What is only partially reproducible without external staging
-
-- GFW aggregation
-- FSLE persistence generation
-- thermal front polygon generation
-- BirdLife and AquaX exposure rasters
-- final paper figures and tables
-
-These steps depend on external data that are not bundled here because of file
-size, third-party restrictions, or both.
-
-## Why large files are excluded even though LFS exists
-
-Git LFS is not the right default solution for this paper compendium because:
-
-- several core files are in the multi-gigabyte range
-- external ownership restrictions still apply
-- the goal is reviewable reproducibility, not storage of all upstream assets
-
-This repository should document the workflow and required inputs clearly, while
-the full payloads should live in controlled storage or separate archives.
+The [Brief Report baseline](brief_report_baseline.md) records the historical
+revisions and checksums for comparisons with the full paper. The historical
+count raster, table, workbook, and figures remain at their recorded locations.
