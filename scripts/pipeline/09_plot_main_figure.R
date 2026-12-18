@@ -41,15 +41,14 @@ classes <- if (length(breaks) == 1L) {
                                      seq_len(length(breaks) - 1L)), include.lowest = TRUE)
 }
 n_classes <- max(1L, length(breaks) - 1L)
-display <- terra::crop(classes + masks$union * n_classes,
-                       terra::ext(-180, 180, -60, 75))
+display <- classes + masks$union * n_classes
 robinson <- "+proj=robin +lon_0=0 +datum=WGS84 +units=m +no_defs"
 projected <- terra::project(display, robinson, method = "near",
                             res = 10000, mask = TRUE)
 
 # --- 3) Prepare display-only outlines and legends --------------------------------
 
-#' Project a set of display outlines after clipping to the map extent
+#' Prepare a set of outlines for the full-globe display
 #' @param path RDS with geographic features.
 #' @param simplify Simplify front outlines in degrees for the display.
 #' @return Spatial features in the Robinson projection.
@@ -63,9 +62,6 @@ plot_geometry <- function(path, simplify = FALSE) {
     geometry <- sf::st_simplify(geometry, dTolerance = 0.2, preserveTopology = TRUE)
     geometry <- sf::st_make_valid(sf::st_set_crs(geometry, 4326))
   }
-  geometry <- suppressMessages(suppressWarnings(sf::st_crop(
-    geometry, c(xmin = -180, ymin = -60, xmax = 180, ymax = 75)
-  )))
   sf::st_transform(geometry, robinson)
 }
 
@@ -75,49 +71,93 @@ thermal <- plot_geometry(polygon_paths[[2]], simplify = TRUE)
 land <- plot_geometry(polygon_paths[[3]])
 bin_labels <- if (length(breaks) == 1L) as.character(breaks) else {
   paste0(c("", rep(">", n_classes - 1L)), format(head(breaks, -1), trim = TRUE),
-         "–", format(tail(breaks, -1), trim = TRUE))
+         "-", format(tail(breaks, -1), trim = TRUE))
 }
-labels <- c(paste("Outside", bin_labels), paste("Inside", bin_labels))
-palette <- c(grDevices::colorRampPalette(c("#f2f2f2", "#adadad"))(n_classes),
-             grDevices::colorRampPalette(c("#fff4a3", "#ffbe3b", "#ff7f32", "#d7191c"))(n_classes))
+inside_palette <- c("#FFF4A3", "#FFBE3B", "#FF7F32", "#D7191C")[seq_len(n_classes)]
+outside_palette <- c("#F2F2F2", "#E3E3E3", "#CDCDCD", "#ADADAD")[seq_len(n_classes)]
+front_colors <- c(Thermal = "#1874CD", Velocity = "#CD2626")
+
 lon <- seq(-180, 180, by = 0.5)
-lat <- seq(-60, 75, by = 0.5)
+lat <- seq(-90, 90, by = 0.5)
 footprint <- sf::st_sfc(sf::st_linestring(rbind(
-  cbind(lon, -60), cbind(180, lat), cbind(rev(lon), 75), cbind(-180, rev(lat))
+  cbind(lon, -90), cbind(180, lat), cbind(rev(lon), 90), cbind(-180, rev(lat))
 )), crs = 4326)
 footprint <- sf::st_transform(footprint, robinson)
+meridians <- seq(-180, 180, by = 60)
+graticule <- sf::st_graticule(lon = meridians, lat = c(-60, 0, 60),
+                              crs = sf::st_crs(robinson), margin = 1e-5)
+longitude_labels <- c("180°", "120°W", "60°W", "0°", "60°E", "120°E", "180°")
+axis_labels <- sf::st_as_sf(data.frame(lon = meridians, lat = -90, label = longitude_labels),
+                             coords = c("lon", "lat"), crs = 4326)
+axis_labels <- sf::st_transform(axis_labels, robinson)
+
+#' Draw a stack of swatches and labels in the right-hand figure column
+#' @param title Legend heading.
+#' @param labels Swatch labels in display order.
+#' @param colors Swatch colors in display order.
+#' @param top Position of the top of the legend in inches above the lower edge.
+#' @param outlines Draw hollow swatches for front outlines.
+#' @return A grid grob.
+figure_legend <- function(title, labels, colors, top, outlines = FALSE) {
+  key_y <- grid::unit(top - 0.35 - (seq_along(labels) - 0.5) * 0.24, "inches")
+  grid::grobTree(
+    grid::textGrob(title, x = 0, y = grid::unit(top, "inches"),
+                   just = c("left", "top"), gp = grid::gpar(fontsize = 10)),
+    grid::rectGrob(x = grid::unit(0.115, "inches"), y = key_y,
+                   width = grid::unit(0.23, "inches"), height = grid::unit(0.23, "inches"),
+                   gp = if (outlines) grid::gpar(fill = NA, col = colors, lwd = 1.6)
+                   else grid::gpar(fill = colors, col = NA)),
+    grid::textGrob(labels, x = grid::unit(0.31, "inches"), y = key_y,
+                   just = "left", gp = grid::gpar(fontsize = 9))
+  )
+}
 
 # --- 4) Render the publication PNG and record the display settings ---------------
+palette <- c(outside_palette, inside_palette)
 map_colors <- matrix(palette[terra::values(projected)], nrow = terra::nrow(projected),
                      ncol = terra::ncol(projected), byrow = TRUE)
 bounds <- terra::ext(projected)
-legend_keys <- data.frame(class = factor(seq_along(palette)), x = NA_real_, y = NA_real_)
-figure <- ggplot2::ggplot() +
+frame <- sf::st_bbox(footprint)
+map <- ggplot2::ggplot() +
   ggplot2::annotation_raster(map_colors, bounds$xmin, bounds$xmax, bounds$ymin, bounds$ymax) +
-  ggplot2::geom_point(data = legend_keys, ggplot2::aes(x, y, fill = class),
-                      shape = 22, na.rm = TRUE, show.legend = c(fill = TRUE)) +
-  ggplot2::geom_sf(data = velocity, ggplot2::aes(color = "Velocity"), fill = NA,
-                   linewidth = 0.3, key_glyph = "path", show.legend = c(colour = TRUE)) +
-  ggplot2::geom_sf(data = thermal, ggplot2::aes(color = "Thermal"), fill = NA,
-                   linewidth = 0.3, key_glyph = "path", show.legend = c(colour = TRUE)) +
+  ggplot2::geom_sf(data = graticule, color = "#BFBFBF", linewidth = 0.25, alpha = 0.8) +
+  ggplot2::geom_sf(data = velocity, color = front_colors[["Velocity"]], fill = NA,
+                   linewidth = 0.3) +
+  ggplot2::geom_sf(data = thermal, color = front_colors[["Thermal"]], fill = NA,
+                   linewidth = 0.3) +
   ggplot2::geom_sf(data = land, fill = "grey20", color = "grey30", linewidth = 0.2) +
-  ggplot2::geom_sf(data = footprint, color = "grey50", linewidth = 0.4) +
+  ggplot2::geom_sf(data = footprint, color = "grey50", linewidth = 0.75) +
+  ggplot2::geom_sf_text(data = axis_labels, ggplot2::aes(label = label), nudge_y = -250000,
+                        size = 3, color = "grey30") +
+  ggplot2::annotate("text", x = frame[["xmin"]] - 220000, y = 0,
+                    label = "0°", size = 3, color = "grey30") +
   ggplot2::coord_sf(crs = sf::st_crs(robinson), default_crs = sf::st_crs(robinson),
+                    xlim = frame[c("xmin", "xmax")] + c(-450000, 100000),
+                    ylim = frame[c("ymin", "ymax")] + c(-500000, 100000),
                     expand = FALSE, datum = NA) +
-  ggplot2::scale_fill_manual(name = "Exposed species", values = palette, labels = labels,
-                            drop = FALSE, guide = ggplot2::guide_legend(
-                              order = 1, override.aes = list(size = 4)
-                            )) +
-  ggplot2::scale_color_manual(name = "Persistent fronts",
-                              values = c(Thermal = "dodgerblue3", Velocity = "firebrick3"),
-                              guide = ggplot2::guide_legend(order = 2)) +
-  ggplot2::theme_void() +
-  ggplot2::theme(plot.margin = ggplot2::margin(8, 12, 8, 8))
+  ggplot2::theme_void()
+
+# Stack the two count legends in descending order above the front outlines.
+group_height <- 0.47 + 0.24 * n_classes
+legend_top <- 3.5 + group_height + 0.36
+figure <- grid::grobTree(
+  grid::grobTree(ggplot2::ggplotGrob(map),
+                 vp = grid::viewport(x = 0, width = 0.91, just = "left")),
+  grid::grobTree(
+    figure_legend("Species at threat\n(inside)", rev(bin_labels), rev(inside_palette), legend_top),
+    figure_legend("Species at threat\n(outside)", rev(bin_labels), rev(outside_palette),
+                  legend_top - group_height),
+    figure_legend("High front\npersistence", names(front_colors), front_colors,
+                  legend_top - 2 * group_height, outlines = TRUE),
+    vp = grid::viewport(x = 0.917, width = 0.083, just = "left")
+  )
+)
 ggplot2::ggsave(file.path(outdir, "figure_1.png"), plot = figure, width = 14, height = 7,
-                units = "in", dpi = 300, bg = "white")
+                units = "in", dpi = 300, bg = "white", device = grDevices::png,
+                type = "cairo")
 roadmap_record(outdir, c(
   "Classification: shared ocean and union masks on the native 0.05-degree grid.",
   paste("Shared quartile breaks from positive ocean cells:", paste(breaks, collapse = ", ")),
-  "Display: Robinson projection, nearest-neighbor classes at 10 km, 60 S to 75 N.",
+  "Display: Robinson projection, full globe with the archived palettes and legend layout, nearest-neighbor classes at 10 km.",
   "Front outlines simplified at 0.2 degrees for display."
 ), c(mask_path, exposure_path, polygon_paths))

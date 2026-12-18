@@ -66,8 +66,12 @@ bash scripts/runners/run_09_plot_main_figure.sh \
   "$run_dir/figure" "$front_dir" "$run_dir/exposure"
 ```
 
-The 14 × 7 inch PNG uses the same classification as the tables. It displays the categorical raster in Robinson projection with shared richness breaks, color inside fronts, grayscale outside, and separate velocity and thermal outlines. Simplification and latitude limits apply to the display.
+The 14 × 7 inch PNG uses the same classification as the tables and follows the
+archived Figure 1 styling. It uses a full-globe Robinson projection, the exact
+inside and outside palettes, and separate blue thermal and red velocity outlines.
+Both richness legends share breaks calculated from the run’s positive ocean cells.
+Outline simplification applies to the display.
 
 ## Runtime and records
 
-For direct local use, call the R entry points with an existing empty output directory followed by the same input arguments. The R stages use terra, sf, and digest. FSLE uses future and future.apply, the default land source uses rnaturalearth and rnaturalearthdata, and the figure uses ggplot2. Install the packages in the R environment used on GRIT before submitting. The stages log scientific settings, input paths, and software versions. The raw AVISO stage inventories file sizes and daily-layer counts. The other stages also hash input payloads. Run products belong outside the Git checkout.
+For direct local use, call the R entry points with an existing empty output directory followed by the same input arguments. The R stages use terra, sf, and digest. FSLE uses future and future.apply, the default land source uses rnaturalearth and rnaturalearthdata, and the figure uses ggplot2 and R’s Cairo PNG device. Install the packages in the R environment used on GRIT before submitting. The stages log scientific settings, input paths, and software versions. The raw AVISO stage inventories file sizes and daily-layer counts. The other stages also hash input payloads. Run products belong outside the Git checkout.
