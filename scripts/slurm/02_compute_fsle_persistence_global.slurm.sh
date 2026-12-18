@@ -1,24 +1,23 @@
-#!/bin/bash
-#SBATCH --job-name=fsle_quartiles
+#!/usr/bin/env bash
+#SBATCH --job-name=roadmap-02_compute_fsle_persistence_global
+#SBATCH --partition=grit_nodes
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=10
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=ibrito@eri.ucsb.edu
-#SBATCH --output=/home/sandbox-sparc/fronts-threatened-megafauna/logs/fsle_quartiles_%j.out
-#SBATCH --error=/home/sandbox-sparc/fronts-threatened-megafauna/logs/fsle_quartiles_%j.err
-#SBATCH --chdir=/home/sandbox-sparc/fronts-threatened-megafauna
+#SBATCH --mem=128G
+#SBATCH --time=24:00:00
+
+# ==============================================================================
+# Ocean Fronts Roadmap | Compute global velocity-front persistence
+#
+# Purpose
+#   Run the R stage on a GRIT compute node and publish completed outputs.
+# ==============================================================================
 
 set -euo pipefail
 
-echo "[SLURM] Host: $(hostname)"
-echo "[SLURM] Cores allocated: ${SLURM_CPUS_PER_TASK}"
-echo "[SLURM] Job started at: $(date)"
+# --- 1) Load the shared worker runtime -------------------------------------------
+source scripts/slurm/analysis_job.sh
 
-# --- CRITICAL: disable renv autoloader (this was causing the KernSmooth error)
-export RENV_CONFIG_AUTOLOADER_ENABLED=FALSE
-
-# Run the R script (absolute path to avoid ambiguity)
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/02_compute_fsle_persistence_global.R
-
-echo "[SLURM] Job finished at: $(date)"
+# --- 2) Execute the R entry point ------------------------------------------------
+run_analysis_stage scripts/pipeline/02_compute_fsle_persistence_global.R "$@"

@@ -1,33 +1,23 @@
-#!/bin/bash
-#SBATCH -p grit_nodes
-#SBATCH -J count_species_exposure
+#!/usr/bin/env bash
+#SBATCH --job-name=roadmap-06_count_species_exposure
+#SBATCH --partition=grit_nodes
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=3
-#SBATCH --mem=128G
-#SBATCH -t 08:00:00
-#SBATCH --output=/home/sandbox-sparc/fronts-threatened-megafauna/logs/count_species_exposure_%j.out
-#SBATCH --error=/home/sandbox-sparc/fronts-threatened-megafauna/logs/count_species_exposure_%j.err
-#SBATCH --chdir=/home/sandbox-sparc/fronts-threatened-megafauna
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=24G
+#SBATCH --time=04:00:00
+
+# ==============================================================================
+# Ocean Fronts Roadmap | Count exposed species from the fishing-effort manifest
+#
+# Purpose
+#   Run the R stage on a GRIT compute node and publish completed outputs.
+# ==============================================================================
 
 set -euo pipefail
 
-echo "[SLURM] Host: $(hostname)"
-echo "[SLURM] Cores allocated: ${SLURM_CPUS_PER_TASK}"
-echo "[SLURM] Job started at: $(date)"
+# --- 1) Load the shared worker runtime -------------------------------------------
+source scripts/slurm/analysis_job.sh
 
-# Disable renv autoloader (consistent with your other jobs)
-export RENV_CONFIG_AUTOLOADER_ENABLED=FALSE
-
-# Make sure BLAS / OpenMP respect Slurm allocation
-export OMP_NUM_THREADS=${SLURM_CPUS_PER_TASK}
-export OPENBLAS_NUM_THREADS=${SLURM_CPUS_PER_TASK}
-export MKL_NUM_THREADS=${SLURM_CPUS_PER_TASK}
-
-# Ensure logs dir exists
-mkdir -p /home/sandbox-sparc/fronts-threatened-megafauna/logs
-
-# Run the R script
-Rscript /home/sandbox-sparc/fronts-threatened-megafauna/scripts/pipeline/06_count_species_exposure.R
-
-echo "[SLURM] Job finished at: $(date)"
+# --- 2) Execute the R entry point ------------------------------------------------
+run_analysis_stage scripts/pipeline/06_count_species_exposure.R "$@"

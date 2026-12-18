@@ -23,6 +23,8 @@
 #' @param prefix Prefix for output file names.
 #' @param n_cores Number of workers for future::plan(multisession).
 #' @param overwrite Logical, whether to overwrite existing output files.
+#' @param fsle_files Optional preselected monthly stacks.
+#' @param partial_dir Directory for intermediate monthly counts.
 #'
 #' @return Invisibly returns a list with SpatRasters:
 #'   - q1_pct: percent of days in Q1
@@ -38,7 +40,9 @@ compute_fsle_quartile_persistence <- function(fsle_dir,
                                               outdir    = "data_out",
                                               prefix    = "fsle_quartile_persistence",
                                               n_cores   = 10,
-                                              overwrite = FALSE) {
+                                              overwrite = FALSE,
+                                              fsle_files = NULL,
+                                              partial_dir = file.path(outdir, "partial_counts")) {
   
   # --- Libraries ---
   stopifnot(requireNamespace("terra", quietly = TRUE))
@@ -52,7 +56,9 @@ compute_fsle_quartile_persistence <- function(fsle_dir,
   dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
   
   # --- Discover files ---
-  fsle_files <- list.files(fsle_dir, pattern = pattern, full.names = TRUE)
+  if (is.null(fsle_files)) {
+    fsle_files <- list.files(fsle_dir, pattern = pattern, full.names = TRUE)
+  }
   if (length(fsle_files) == 0L) {
     stop("No FSLE files found in '", fsle_dir, "' with pattern '", pattern, "'.")
   }
@@ -64,12 +70,12 @@ compute_fsle_quartile_persistence <- function(fsle_dir,
   terra::terraOptions(memfrac  = 0.8)
   
   # --- Directory for partial outputs ---
-  partial_dir <- file.path(outdir, "partial_counts")
   dir.create(partial_dir, recursive = TRUE, showWarnings = FALSE)
   
   # --- Parallel plan ---
   message("[FSLE] Using n_cores = ", n_cores)
-  future::plan(future::multisession, workers = n_cores)
+  previous_plan <- future::plan(future::multisession, workers = n_cores)
+  on.exit(future::plan(previous_plan), add = TRUE)
   
   # Ensure future does not complain about RNG
   options(future.rng.onMisuse = "ignore")

@@ -1,272 +1,85 @@
+#!/usr/bin/env Rscript
 # ==============================================================================
-#  This code was created by Isaac Brito-Morales
-#  (ibrito@conservation.org)
-# ==============================================================================
-
-# ==============================================================================
-# Area statistics: inside vs outside front polygons, globally and by latitude band
+# Ocean Fronts Roadmap | Summarize exposure inside and outside persistent fronts
 #
-# Purpose:
-#   - Compute total area inside (FSLE OR thermal)
-#   - Compute area with species present (rs >= 1) inside
-#   - Compute total area outside
-#   - Compute area with species present outside
-#   - Derive unweighted proportions
-#   - Compute richness-weighted area inside and outside
-#   - Repeat all metrics globally and by latitude band
+# Author: Isaac Brito-Morales
 #
-# Expected input:
-#   outputs/count_per_pixel_birdlife_plus_sdms.tif
-#   outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds
-#   outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds
-#
-# Creates:
-#   (optional)
-#   outputs/area_stats_inside_outside_by_lat_band.csv
-#
-# Notes:
-# - Uses raster grid (no polygon union)
-# - "inside" = union of FSLE and thermal front polygons
-# - "with data" = rs >= 1 (presence of at least one species)
-# - Unweighted metrics represent occupied area
-# - Richness-weighted metrics use cell area * species count per cell
-# - Latitude bands include:
-#     global
-#     tropics, tropics_north, tropics_south
-#     temperate, temperate_north, temperate_south
-#     polar, polar_north, polar_south
-# - Cell area is computed in km2 using terra::cellSize
-# - Latitude bands are restricted to the same ocean-only domain as the original code
+# Purpose
+#   Use cell areas and a common ocean mask for global and latitude-band means.
+#   Report the combined fronts and the two individual front definitions.
 # ==============================================================================
 
-# --- Setup
-source("renv/activate.R")
-source("R/load_packages.R")
-source("R/utils_helpers.R")
+source("R/roadmap_analysis.R")
 
-sf::sf_use_s2(FALSE)
+# --- 1) Read the classified grid and mask land explicitly ------------------------
+args <- roadmap_args(c("OUTPUT_DIR", "FRONT_OUTPUT_DIR", "EXPOSURE_OUTPUT_DIR"))
+outdir <- args[[1]]
+mask_path <- file.path(args[[2]], "front_masks.tif")
+exposure_path <- file.path(args[[3]], "species_exposure.tif")
+masks <- roadmap_raster(mask_path, 4L)
+if (!identical(names(masks), c("velocity", "thermal", "union", "ocean"))) {
+  stop("Expected velocity, thermal, union, and ocean mask layers.")
+}
+exposure <- roadmap_raster(exposure_path)
+area <- terra::ifel(masks$ocean == 1, terra::cellSize(exposure, unit = "km"), NA)
+metrics <- c(area, terra::ifel(exposure > 0, area, 0), exposure * area,
+             terra::ifel(is.na(area), NA, 1), terra::ifel(is.na(area), NA, exposure > 0))
+names(metrics) <- c("area_km2", "exposed_area_km2", "species_area_index",
+                    "ocean_cells", "exposed_cells")
 
-# --- Inputs
-rs <- terra::rast("outputs/count_per_pixel_birdlife_plus_sdms.tif")
+# --- 2) Assign latitude bands and summarize ocean cells -------------------------
+latitude <- terra::init(exposure, "y")
+band_id <- terra::ifel(latitude < -60, 1,
+  terra::ifel(latitude < -23.5, 2, terra::ifel(latitude < 0, 3,
+    terra::ifel(latitude <= 23.5, 4, terra::ifel(latitude <= 60, 5, 6)))))
+bands <- list(global = 1:6, tropics = 3:4, tropics_north = 4, tropics_south = 3,
+              temperate = c(2, 5), temperate_north = 5, temperate_south = 2,
+              polar = c(1, 6), polar_north = 6, polar_south = 1)
 
-front_poly_fsle <- readRDS(
-  "outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds"
-)
-
-front_poly_thermal <- readRDS(
-  "outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds"
-)
-
-land <- get_world_latlon()
-
-# --- Mask land (ocean only)
-land_v <- terra::vect(land)
-rs <- terra::mask(rs, land_v, inverse = TRUE)
-
-# --- Rasterize polygons to raster grid
-r_fsle <- terra::rasterize(
-  terra::vect(front_poly_fsle),
-  rs,
-  field = 1,
-  background = NA
-)
-
-r_thermal <- terra::rasterize(
-  terra::vect(front_poly_thermal),
-  rs,
-  field = 1,
-  background = NA
-)
-
-# --- Inside / outside masks
-inside_any <- (!is.na(r_fsle)) | (!is.na(r_thermal))
-inside_any <- terra::ifel(inside_any, 1, NA)
-
-outside_any <- terra::ifel(is.na(inside_any), 1, NA)
-
-# --- Species presence mask
-has_data <- terra::ifel(rs >= 1, 1, NA)
-
-# --- Cell area (km2)
-cell_area <- terra::cellSize(rs, unit = "km")
-
-# --- Richness-weighted surface
-rich_weight_surface <- cell_area * rs
-
-# --- Latitude raster
-lat_r <- terra::init(rs, "y")
-
-# ------------------------------------------------------------------------------
-# Ocean domain mask, using same logic as original code
-# ------------------------------------------------------------------------------
-ocean_mask <- terra::ifel(!is.na(cell_area), 1, NA)
-
-# ------------------------------------------------------------------------------
-# Latitude-band masks, restricted to ocean domain
-# ------------------------------------------------------------------------------
-band_masks <- list(
-  global = ocean_mask,
-  
-  tropics = terra::ifel(
-    ocean_mask == 1 & lat_r >= -23.5 & lat_r <= 23.5, 1, NA
-  ),
-  tropics_north = terra::ifel(
-    ocean_mask == 1 & lat_r > 0 & lat_r <= 23.5, 1, NA
-  ),
-  tropics_south = terra::ifel(
-    ocean_mask == 1 & lat_r >= -23.5 & lat_r < 0, 1, NA
-  ),
-  
-  temperate = terra::ifel(
-    ocean_mask == 1 & abs(lat_r) > 23.5 & abs(lat_r) <= 60, 1, NA
-  ),
-  temperate_north = terra::ifel(
-    ocean_mask == 1 & lat_r > 23.5 & lat_r <= 60, 1, NA
-  ),
-  temperate_south = terra::ifel(
-    ocean_mask == 1 & lat_r >= -60 & lat_r < -23.5, 1, NA
-  ),
-  
-  polar = terra::ifel(
-    ocean_mask == 1 & abs(lat_r) > 60, 1, NA
-  ),
-  polar_north = terra::ifel(
-    ocean_mask == 1 & lat_r > 60, 1, NA
-  ),
-  polar_south = terra::ifel(
-    ocean_mask == 1 & lat_r < -60, 1, NA
-  )
-)
-
-# ------------------------------------------------------------------------------
-# Helper to sum raster values after masking
-# ------------------------------------------------------------------------------
-sum_masked <- function(x, mask_r) {
-  out <- terra::global(
-    terra::mask(x, mask_r),
-    "sum",
-    na.rm = TRUE
-  )[1, 1]
-  
-  if (is.na(out)) out <- 0
-  return(out)
+#' Summarize one front definition by zone and latitude band
+#' @param front Front mask layer name.
+#' @return A table with totals and ratios calculated from unrounded values.
+summarize_front <- function(front) {
+  zone_id <- band_id * 2 + masks[[front]]
+  zones <- terra::zonal(metrics, zone_id, "sum", na.rm = TRUE)
+  names(zones)[[1]] <- "zone_id"
+  do.call(rbind, lapply(names(bands), function(band) {
+    do.call(rbind, lapply(c(1L, 0L), function(inside) {
+      rows <- zones$zone_id %in% (bands[[band]] * 2 + inside)
+      sums <- colSums(zones[rows, -1, drop = FALSE], na.rm = TRUE)
+      data.frame(front = front, band = band, zone = c("outside", "inside")[inside + 1L],
+                 as.list(sums),
+                 proportion_ocean_area_exposed = if (sums[["area_km2"]] > 0) {
+                   sums[["exposed_area_km2"]] / sums[["area_km2"]]
+                 } else NA_real_,
+                 area_weighted_mean_exposed_species = if (sums[["area_km2"]] > 0) {
+                   sums[["species_area_index"]] / sums[["area_km2"]]
+                 } else NA_real_,
+                 mean_exposed_species_in_occupied_area = if (sums[["exposed_area_km2"]] > 0) {
+                   sums[["species_area_index"]] / sums[["exposed_area_km2"]]
+                 } else NA_real_,
+                 proportion_ocean_cells_exposed = if (sums[["ocean_cells"]] > 0) {
+                   sums[["exposed_cells"]] / sums[["ocean_cells"]]
+                 } else NA_real_)
+    }))
+  }))
 }
 
-# ------------------------------------------------------------------------------
-# Per-band statistics
-# ------------------------------------------------------------------------------
-calc_band_stats <- function(band_name, band_mask) {
-  
-  inside_band <- terra::mask(inside_any, band_mask)
-  outside_band <- terra::mask(outside_any, band_mask)
-  has_data_band <- terra::mask(has_data, band_mask)
-  
-  # --- Unweighted
-  total_inside_area <- sum_masked(cell_area, inside_band)
-  
-  inside_area_with_data <- sum_masked(
-    cell_area,
-    inside_band * has_data_band
-  )
-  
-  total_outside_area <- sum_masked(cell_area, outside_band)
-  
-  outside_area_with_data <- sum_masked(
-    cell_area,
-    outside_band * has_data_band
-  )
-  
-  prop_inside <- if (total_inside_area > 0) {
-    inside_area_with_data / total_inside_area
-  } else {
-    NA_real_
+# --- 3) Check global totals and write the tables ---------------------------------
+summary <- do.call(rbind, lapply(c("union", "velocity", "thermal"), summarize_front))
+global <- summary[summary$band == "global", ]
+totals <- stats::aggregate(cbind(area_km2, exposed_area_km2, species_area_index,
+                                ocean_cells, exposed_cells) ~ front, global, sum)
+expected <- terra::global(metrics, "sum", na.rm = TRUE)[[1]]
+for (i in seq_len(nrow(totals))) {
+  if (!isTRUE(all.equal(as.numeric(totals[i, -1]), expected, tolerance = 1e-8))) {
+    stop("Global inside and outside totals do not match the ocean domain: ", totals$front[[i]])
   }
-  
-  prop_outside <- if (total_outside_area > 0) {
-    outside_area_with_data / total_outside_area
-  } else {
-    NA_real_
-  }
-  
-  # --- Richness-weighted
-  rich_inside <- sum_masked(rich_weight_surface, inside_band)
-  rich_outside <- sum_masked(rich_weight_surface, outside_band)
-  
-  prop_inside_weighted <- if (total_inside_area > 0) {
-    rich_inside / total_inside_area
-  } else {
-    NA_real_
-  }
-  
-  prop_outside_weighted <- if (total_outside_area > 0) {
-    rich_outside / total_outside_area
-  } else {
-    NA_real_
-  }
-  
-  data.frame(
-    band = band_name,
-    
-    total_inside_area_km2 = total_inside_area,
-    inside_area_with_data_km2 = inside_area_with_data,
-    prop_inside_with_data = prop_inside,
-    
-    total_outside_area_km2 = total_outside_area,
-    outside_area_with_data_km2 = outside_area_with_data,
-    prop_outside_with_data = prop_outside,
-    
-    inside_richness_weighted_area = rich_inside,
-    prop_inside_richness_weighted = prop_inside_weighted,
-    
-    outside_richness_weighted_area = rich_outside,
-    prop_outside_richness_weighted = prop_outside_weighted,
-    
-    stringsAsFactors = FALSE
-  )
 }
-
-# ------------------------------------------------------------------------------
-# Run all latitude bands
-# ------------------------------------------------------------------------------
-res <- do.call(rbind, lapply(
-  names(band_masks),
-  function(nm) calc_band_stats(nm, band_masks[[nm]])
-))
-
-# ------------------------------------------------------------------------------
-# Output
-# ------------------------------------------------------------------------------
-print(res)
-
-# Optional nice print
-cat("\n--- SUMMARY ---\n")
-for (i in seq_len(nrow(res))) {
-  cat("\nBand:", res$band[i], "\n")
-  
-  cat("  Total inside area (km2): ",
-      round(res$total_inside_area_km2[i], 2), "\n", sep = "")
-  cat("  Inside area with data (km2): ",
-      round(res$inside_area_with_data_km2[i], 2), "\n", sep = "")
-  cat("  Proportion inside with data: ",
-      round(res$prop_inside_with_data[i], 3), "\n", sep = "")
-  
-  cat("  Total outside area (km2): ",
-      round(res$total_outside_area_km2[i], 2), "\n", sep = "")
-  cat("  Outside area with data (km2): ",
-      round(res$outside_area_with_data_km2[i], 2), "\n", sep = "")
-  cat("  Proportion outside with data: ",
-      round(res$prop_outside_with_data[i], 3), "\n", sep = "")
-  
-  cat("  Inside richness-weighted area: ",
-      round(res$inside_richness_weighted_area[i], 2), "\n", sep = "")
-  cat("  Proportion inside richness-weighted: ",
-      round(res$prop_inside_richness_weighted[i], 3), "\n", sep = "")
-  
-  cat("  Outside richness-weighted area: ",
-      round(res$outside_richness_weighted_area[i], 2), "\n", sep = "")
-  cat("  Proportion outside richness-weighted: ",
-      round(res$prop_outside_richness_weighted[i], 3), "\n", sep = "")
-}
-
-# Optional write
-write.csv(res, "outputs/area_stats_inside_outside_by_lat_band.csv", row.names = FALSE)
+write.csv(summary, file.path(outdir, "area_stats_inside_outside_by_lat_band.csv"),
+          row.names = FALSE)
+roadmap_record(outdir, c(
+  "Denominator: square kilometers of ocean within each front zone and latitude band.",
+  "Metrics: exposed ocean area divided by zone ocean area, and species-area sum divided by zone ocean area.",
+  "Latitude thresholds: 23.5 and 60 degrees in both hemispheres."
+), c(mask_path, exposure_path))

@@ -1,46 +1,23 @@
-#!/bin/bash
-#SBATCH -p grit_nodes
-#SBATCH --job-name=plot_insideOutsideDualPoly
+#!/usr/bin/env bash
+#SBATCH --job-name=roadmap-09_plot_main_figure
+#SBATCH --partition=grit_nodes
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
-#SBATCH --cpus-per-task=3
-#SBATCH --mem=128G
-#SBATCH -t 02:00:00
-#SBATCH --mail-type=END,FAIL
-#SBATCH --mail-user=ibrito@eri.ucsb.edu
-#SBATCH --chdir=/home/sandbox-sparc/fronts-threatened-megafauna
-#SBATCH --output=/home/sandbox-sparc/fronts-threatened-megafauna/logs/plot_insideOutsideDualPoly_%j.out
-#SBATCH --error=/home/sandbox-sparc/fronts-threatened-megafauna/logs/plot_insideOutsideDualPoly_%j.err
+#SBATCH --cpus-per-task=1
+#SBATCH --mem=24G
+#SBATCH --time=02:00:00
 
-###############################################################################
-# 09_plot_main_figure.slurm.sh
+# ==============================================================================
+# Ocean Fronts Roadmap | Render Figure 1 using the shared front and species grids
 #
-# Author:
-#   - Isaac Brito-Morales
-#
-# Purpose:
-#   - Run global species-at-threat raster plotting using:
-#       * full color scale inside the union of FSLE and thermal polygons
-#       * grey scale outside those polygons
-#   - Overlay both polygon sets separately in the final figure.
-#
-# Key ideas:
-#   - CPU demand mainly from raster to dataframe conversion and point-in-polygon
-#     classification.
-#   - Memory pressure comes from global ggplot tile rendering.
-#   - renv activation is handled inside the R script.
-#   - Final figure is written to scratch:
-#       /home/hpc-scratch/ibrito/
-###############################################################################
+# Purpose
+#   Run the R stage on a GRIT compute node and publish completed outputs.
+# ==============================================================================
 
 set -euo pipefail
 
-echo "Running on: $(hostname)"
-echo "Working dir: $(pwd)"
-echo "Job started at: $(date)"
-echo
+# --- 1) Load the shared worker runtime -------------------------------------------
+source scripts/slurm/analysis_job.sh
 
-Rscript scripts/pipeline/09_plot_main_figure.R
-
-echo
-echo "Job finished at: $(date)"
+# --- 2) Execute the R entry point ------------------------------------------------
+run_analysis_stage scripts/pipeline/09_plot_main_figure.R "$@"
