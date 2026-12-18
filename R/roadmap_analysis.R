@@ -81,18 +81,34 @@ roadmap_record <- function(outdir, settings, paths, hash = TRUE) {
   invisible(inputs)
 }
 
-# --- 3) Summarize inside-to-outside exposure comparisons -------------------------
+# --- 3) Share the exposure classes used in Figure 1 and the tables ----------------
 
-#' Compare exposure inside and outside each front definition and latitude band
-#' @param summary Area summary with one inside and one outside row for each
-#'   front definition and band.
-#' @return One row per comparison, with ratios using outside as the denominator.
-#'   A zero or missing outside value yields a missing ratio and percent change.
-roadmap_exposure_ratios <- function(summary) {
-  required <- c("front", "band", "zone", "area_km2", "proportion_ocean_area_exposed",
-                "area_weighted_mean_exposed_species")
-  if (!all(required %in% names(summary)) ||
-      anyNA(summary[c("front", "band", "zone")]) ||
+#' Compute quartile breaks for positive counts on the native ocean grid
+#' @param ocean_exposure A raster with positive exposed-species counts and NoData
+#'   elsewhere.
+#' @return The five type-7 quantiles before removing ties, or missing values
+#'   when the raster has no positive cells.
+roadmap_exposure_quantiles <- function(ocean_exposure) {
+  values <- terra::freq(ocean_exposure)
+  if (is.null(values) || !nrow(values)) return(rep(NA_real_, 5L))
+  values <- values[order(values$value), ]
+
+  # Use the frequency table to locate order statistics without expanding cells.
+  positions <- 1 + (sum(values$count) - 1) * seq(0, 1, 0.25)
+  cumulative <- cumsum(values$count)
+  lower <- values$value[findInterval(floor(positions) - 1, cumulative) + 1L]
+  upper <- values$value[findInterval(ceiling(positions) - 1, cumulative) + 1L]
+  lower + (positions %% 1) * (upper - lower)
+}
+
+# --- 4) Summarize inside-to-outside exposure comparisons -------------------------
+
+#' Pair the inside and outside rows of an area summary
+#' @param summary Area summary with front, band, and zone columns.
+#' @return A list containing the inside and matched outside rows.
+roadmap_zone_pairs <- function(summary) {
+  keys <- c("front", "band", "zone")
+  if (!all(keys %in% names(summary)) || anyNA(summary[keys]) ||
       any(!summary$zone %in% c("inside", "outside"))) {
     stop("Expected area summaries with front, latitude band, and inside/outside zone.")
   }
@@ -104,7 +120,21 @@ roadmap_exposure_ratios <- function(summary) {
       !setequal(inside_key, outside_key)) {
     stop("Expected one inside and one outside row per front and latitude band.")
   }
-  outside <- outside[match(inside_key, outside_key), ]
+  list(inside = inside, outside = outside[match(inside_key, outside_key), ])
+}
+
+#' Compare exposure inside and outside each front definition and latitude band
+#' @param summary Area summary with one inside and one outside row for each
+#'   front definition and band.
+#' @return One row per comparison, with ratios using outside as the denominator.
+#'   A zero or missing outside value yields a missing ratio and percent change.
+roadmap_exposure_ratios <- function(summary) {
+  required <- c("area_km2", "proportion_ocean_area_exposed",
+                "area_weighted_mean_exposed_species")
+  if (!all(required %in% names(summary))) stop("Expected area and exposure statistics.")
+  paired <- roadmap_zone_pairs(summary)
+  inside <- paired$inside
+  outside <- paired$outside
 
   area_ratio <- inside$proportion_ocean_area_exposed /
     ifelse(outside$proportion_ocean_area_exposed > 0, outside$proportion_ocean_area_exposed, NA_real_)
@@ -125,5 +155,41 @@ roadmap_exposure_ratios <- function(summary) {
     outside_area_weighted_mean_exposed_species = outside$area_weighted_mean_exposed_species,
     mean_exposed_species_inside_to_outside_ratio = mean_ratio,
     mean_exposed_species_relative_difference_pct = 100 * (mean_ratio - 1)
+  )
+}
+
+#' Compare the share of ocean area in the upper exposure class
+#' @param summary Area summary with a high-exposure area total for each zone.
+#' @param cutoff Global 75th percentile of positive ocean-cell species counts.
+#' @return One row per front definition and latitude band.
+roadmap_high_exposure_summary <- function(summary, cutoff) {
+  paired <- roadmap_zone_pairs(summary)
+  inside <- paired$inside
+  outside <- paired$outside
+  inside_share <- inside$high_exposure_area_km2 /
+    ifelse(inside$area_km2 > 0, inside$area_km2, NA_real_)
+  outside_share <- outside$high_exposure_area_km2 /
+    ifelse(outside$area_km2 > 0, outside$area_km2, NA_real_)
+  ratio <- inside_share / ifelse(outside_share > 0, outside_share, NA_real_)
+  total_area <- inside$area_km2 + outside$area_km2
+  total_high_area <- inside$high_exposure_area_km2 + outside$high_exposure_area_km2
+
+  data.frame(
+    front_definition = inside$front,
+    latitude_band = inside$band,
+    upper_quartile_cutoff = cutoff,
+    minimum_high_exposure_species = floor(cutoff) + 1,
+    inside_ocean_area_km2 = inside$area_km2,
+    outside_ocean_area_km2 = outside$area_km2,
+    inside_high_exposure_area_km2 = inside$high_exposure_area_km2,
+    outside_high_exposure_area_km2 = outside$high_exposure_area_km2,
+    inside_ocean_area_high_exposure_pct = 100 * inside_share,
+    outside_ocean_area_high_exposure_pct = 100 * outside_share,
+    high_exposure_inside_to_outside_ratio = ratio,
+    high_exposure_relative_difference_pct = 100 * (ratio - 1),
+    share_of_ocean_area_inside_fronts_pct = 100 * inside$area_km2 /
+      ifelse(total_area > 0, total_area, NA_real_),
+    share_of_high_exposure_area_inside_fronts_pct = 100 * inside$high_exposure_area_km2 /
+      ifelse(total_high_area > 0, total_high_area, NA_real_)
   )
 }

@@ -25,15 +25,8 @@ exposure <- roadmap_raster(exposure_path)
 
 # --- 2) Set shared quartile breaks and prepare the display raster ----------------
 ocean_exposure <- terra::ifel(masks$ocean == 1 & exposure > 0, exposure, NA)
-values <- terra::freq(ocean_exposure)
-if (is.null(values) || !nrow(values)) stop("There are no exposed ocean cells to plot.")
-values <- values[order(values$value), ]
-# Compute type-7 quantiles from the frequency table without expanding every cell.
-positions <- 1 + (sum(values$count) - 1) * seq(0, 1, 0.25)
-cumulative <- cumsum(values$count)
-lower <- values$value[findInterval(floor(positions) - 1, cumulative) + 1L]
-upper <- values$value[findInterval(ceiling(positions) - 1, cumulative) + 1L]
-breaks <- unique(lower + (positions %% 1) * (upper - lower))
+breaks <- unique(roadmap_exposure_quantiles(ocean_exposure))
+if (anyNA(breaks)) stop("There are no exposed ocean cells to plot.")
 classes <- if (length(breaks) == 1L) {
   terra::ifel(!is.na(ocean_exposure), 1, NA)
 } else {

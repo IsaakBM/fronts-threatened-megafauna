@@ -66,6 +66,12 @@ the relative percentage difference, calculated as 100 × (ratio − 1). A ratio 
 the outside value is zero or missing. Use the `union` and `global` row for the main
 global comparison.
 
+`high_exposure_inside_outside_by_lat_band.csv` reports the share of each
+zone's ocean area above the global 75th-percentile exposure count among
+positive ocean cells. The summary and Figure 1 use the same cutoff.
+The high-exposure table also reports the share of total high-exposure area
+inside fronts alongside the share of ocean area inside fronts.
+
 ## 5. Figure 1
 
 ```bash

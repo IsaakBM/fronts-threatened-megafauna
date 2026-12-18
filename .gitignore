@@ -39,6 +39,7 @@ outputs/tables/main/*
 !outputs/tables/main/.gitkeep
 !outputs/tables/main/area_stats_inside_outside_by_lat_band.csv
 !outputs/tables/main/inside_outside_exposure_ratio_summary.csv
+!outputs/tables/main/high_exposure_inside_outside_by_lat_band.csv
 outputs/tables/supplement/*
 !outputs/tables/supplement/.gitkeep
 outputs/tables/qc/*

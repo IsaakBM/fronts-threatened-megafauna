@@ -9,12 +9,19 @@ from the data-prep working batch.
 | Product | Location |
 | --- | --- |
 | Main map | [Figure 1](figures/main/figure_1.png) |
+| High-exposure areas | [Inside/outside high-exposure summary](tables/main/high_exposure_inside_outside_by_lat_band.csv) |
 | Regional results | [Area summary](tables/main/area_stats_inside_outside_by_lat_band.csv) and [inside-to-outside ratios](tables/main/inside_outside_exposure_ratio_summary.csv) |
 | Species checks | [Exposure QC](tables/qc/species_exposure_qc.csv) |
 | Gridded counts | [Exposure GeoTIFF](exposure/species_exposure.tif) |
 | Run records | [Input inventories, settings, manifest, and checksums](provenance/fronts-analysis-106-f0cd107/) |
 
 The ratio report was generated locally from the copied production area table.
+The high-exposure summary was calculated locally using the verified production
+raster and the same pilot masks. High-exposure cells have species counts above
+the global 75th percentile among positive-exposure ocean cells. This is the
+highest Figure 1 class (24–43 species in the 106-species results). In the
+`union` / `global` row, high exposure covers 16.0% of ocean area inside
+persistent fronts and 10.0% outside, a 1.60-fold ratio.
 From the repository root, verify the manuscript copies and front reference
 files with:
 
