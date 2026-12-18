@@ -22,20 +22,22 @@ non-redistributable source data.
 
 ## Workflow map
 
-The [full-paper data handoff](docs/full_paper_data_handoff.md) will provide the
-prepared GFW, species, and front layers. The numbered scripts below document the
-inherited workflow. Their full-paper inputs and settings are still under review.
+The [GRIT run guide](docs/roadmap-analysis-on-grit.md) gives the dry-run
+commands for the five full-paper R stages. The analysis pilot uses the verified
+species-map batch and archived front definitions while the formal data release
+pin is pending.
 
-| Stage | Status | Entry points | Inputs | Output location |
-| --- | --- | --- | --- | --- |
-| Data release | Full-paper pin pending. The data-prep repository owns the build. | [Release pin](config/data-release.env) · [Data handoff](docs/full_paper_data_handoff.md) | Validated GFW, species, and front products | Shared data release on GRIT |
-| Historical GFW and front preparation | Brief Report reference. | [GFW](scripts/pipeline/01_aggregate_fishing_effort.R) · [FSLE](scripts/pipeline/02_compute_fsle_persistence_global.R) · [Front polygons](scripts/pipeline/03_build_front_hotspot_polygons.R) | Historical Parquet, AVISO stacks, and Miller climatology | Historical per-gear effort and front products |
-| Species exposure | Inherited code. Full-paper cohort and map-source decisions pending. | [BirdLife](scripts/pipeline/04_build_birdlife_fishing_overlap.R) · [AquaX](scripts/pipeline/05_build_aquax_fishing_overlap.R) · [Count raster](scripts/pipeline/06_count_species_exposure.R) | Species layers, per-gear effort, and the species and gear crosswalk | Historical species overlays and [exposure-count raster](outputs/count_per_pixel_birdlife_plus_sdms.tif) |
-| Front comparisons | Inherited code. Full-paper ocean mask and exposure definitions pending. | [Inside and outside area](scripts/pipeline/07_summarize_inside_outside_area.R) · [Latitude bands](scripts/pipeline/08_summarize_latitude_bands.R) | Exposure-count raster and front masks | [Brief Report tables](outputs/tables/main/) |
-| Manuscript figure | Brief Report reference. Full-paper figures pending. | [Global map](scripts/pipeline/09_plot_main_figure.R) | Exposure-count raster and front polygons | [Brief Report figures](outputs/figures/main/) |
+| Stage | Entry point | Products |
+| --- | --- | --- |
+| Raw velocity persistence | [FSLE](scripts/pipeline/02_compute_fsle_persistence_global.R) | Daily-quartile persistence rasters and AVISO inventory |
+| Front and ocean masks | [Front polygons and analysis masks](scripts/pipeline/03_build_front_hotspot_polygons.R) | Velocity, thermal, union, and ocean masks on the common grid |
+| Species exposure | [Count raster](scripts/pipeline/06_count_species_exposure.R) | Positive-hours species counts and per-species checks |
+| Front comparisons | [Inside and outside area](scripts/pipeline/07_summarize_inside_outside_area.R) | Global and latitude-band tables with ocean-only denominators |
+| Manuscript figure | [Figure 1](scripts/pipeline/09_plot_main_figure.R) | Robinson map from the same exposure and front classifications |
 
-See the [script inventory](docs/script_inventory.md) for the file-by-file list and
-the [Brief Report baseline](docs/brief_report_baseline.md) for the archived inputs.
+The [Brief Report baseline](docs/brief_report_baseline.md) records the archived
+inputs and results. See the [full-paper data handoff](docs/full_paper_data_handoff.md)
+for the release contract.
 
 ## Submission Scope
 
