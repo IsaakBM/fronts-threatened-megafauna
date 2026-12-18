@@ -78,8 +78,12 @@ for (i in seq_len(nrow(totals))) {
 }
 write.csv(summary, file.path(outdir, "area_stats_inside_outside_by_lat_band.csv"),
           row.names = FALSE)
+ratios <- roadmap_exposure_ratios(summary)
+write.csv(ratios, file.path(outdir, "inside_outside_exposure_ratio_summary.csv"),
+          row.names = FALSE, na = "")
 roadmap_record(outdir, c(
   "Denominator: square kilometers of ocean within each front zone and latitude band.",
   "Metrics: exposed ocean area divided by zone ocean area, and species-area sum divided by zone ocean area.",
+  "Ratios: inside divided by outside. Relative difference: 100 × (ratio − 1).",
   "Latitude thresholds: 23.5 and 60 degrees in both hemispheres."
 ), c(mask_path, exposure_path))

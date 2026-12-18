@@ -80,3 +80,50 @@ roadmap_record <- function(outdir, settings, paths, hash = TRUE) {
   ), file.path(outdir, "settings.txt"))
   invisible(inputs)
 }
+
+# --- 3) Summarize inside-to-outside exposure comparisons -------------------------
+
+#' Compare exposure inside and outside each front definition and latitude band
+#' @param summary Area summary with one inside and one outside row for each
+#'   front definition and band.
+#' @return One row per comparison, with ratios using outside as the denominator.
+#'   A zero or missing outside value yields a missing ratio and percent change.
+roadmap_exposure_ratios <- function(summary) {
+  required <- c("front", "band", "zone", "area_km2", "proportion_ocean_area_exposed",
+                "area_weighted_mean_exposed_species")
+  if (!all(required %in% names(summary)) ||
+      anyNA(summary[c("front", "band", "zone")]) ||
+      any(!summary$zone %in% c("inside", "outside"))) {
+    stop("Expected area summaries with front, latitude band, and inside/outside zone.")
+  }
+  inside <- summary[summary$zone == "inside", ]
+  outside <- summary[summary$zone == "outside", ]
+  inside_key <- paste(inside$front, inside$band)
+  outside_key <- paste(outside$front, outside$band)
+  if (!length(inside_key) || anyDuplicated(inside_key) || anyDuplicated(outside_key) ||
+      !setequal(inside_key, outside_key)) {
+    stop("Expected one inside and one outside row per front and latitude band.")
+  }
+  outside <- outside[match(inside_key, outside_key), ]
+
+  area_ratio <- inside$proportion_ocean_area_exposed /
+    ifelse(outside$proportion_ocean_area_exposed > 0, outside$proportion_ocean_area_exposed, NA_real_)
+  mean_ratio <- inside$area_weighted_mean_exposed_species /
+    ifelse(outside$area_weighted_mean_exposed_species > 0,
+           outside$area_weighted_mean_exposed_species, NA_real_)
+
+  data.frame(
+    front_definition = inside$front,
+    latitude_band = inside$band,
+    inside_ocean_area_km2 = inside$area_km2,
+    outside_ocean_area_km2 = outside$area_km2,
+    inside_exposed_ocean_area_pct = 100 * inside$proportion_ocean_area_exposed,
+    outside_exposed_ocean_area_pct = 100 * outside$proportion_ocean_area_exposed,
+    exposed_ocean_area_inside_to_outside_ratio = area_ratio,
+    exposed_ocean_area_relative_difference_pct = 100 * (area_ratio - 1),
+    inside_area_weighted_mean_exposed_species = inside$area_weighted_mean_exposed_species,
+    outside_area_weighted_mean_exposed_species = outside$area_weighted_mean_exposed_species,
+    mean_exposed_species_inside_to_outside_ratio = mean_ratio,
+    mean_exposed_species_relative_difference_pct = 100 * (mean_ratio - 1)
+  )
+}

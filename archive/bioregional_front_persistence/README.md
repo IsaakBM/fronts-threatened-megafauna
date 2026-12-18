@@ -7,7 +7,7 @@ Longhurst provinces. The full-paper workflow uses global daily quartiles.
   [historical Slurm worker](02b_compute_fsle_persistence_by_province.slurm.sh)
 - [Province-relative persistence](R/fsle_quartiles_provinces_hpc.R) and
   [Longhurst grid alignment](R/longhurst_fsle_grid.R)
-- [Historical Longhurst boundary products](../../outputs/boundaries/)
+- [Historical Longhurst boundary products](../../outputs/boundaries/longhurst/)
 
 The trial retains its historical external data paths and uses legacy setup
 helpers from the [Brief Report archive](../brief_report/README.md).

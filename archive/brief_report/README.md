@@ -16,3 +16,8 @@ historical package assumptions, and site-specific settings. For a historical
 rerun, inspect revision `7f510ab` in an isolated checkout with the matching
 historical inputs. For the archived Brief Report values and provenance, use the
 [baseline record](../../docs/brief_report_baseline.md).
+
+The current checkout stores historical manuscript results under
+[`outputs/brief_report/`](../../outputs/brief_report/). The archived scripts
+refer to paths from the historical checkout. The current manuscript paths
+under `outputs/figures/main/` and `outputs/tables/main/` hold full-paper results.

@@ -11,6 +11,8 @@
 | Global and latitude-band inside/outside statistics | [Step 07](../scripts/pipeline/07_summarize_inside_outside_area.R) |
 | Figure 1 | [Step 09](../scripts/pipeline/09_plot_main_figure.R) |
 
-Current run products live in the shared GRIT run directory described in the
-[run guide](roadmap-analysis-on-grit.md). The tracked figure and table directories
-hold [Brief Report comparisons](brief_report_baseline.md).
+The local [main figure](../outputs/figures/main/figure_1.png) and
+[main tables](../outputs/tables/main/) are the 106-species full-paper results.
+The [Brief Report comparison assets](brief_report_baseline.md) have their own
+directory. Complete GRIT runs retain their stage directories as described in the
+[run guide](roadmap-analysis-on-grit.md).

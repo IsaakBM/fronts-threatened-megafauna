@@ -56,8 +56,8 @@ names(masks) <- c("velocity", "thermal", "union", "ocean")
 
 # --- 3) Check the archived definitions and write the reusable outputs ------------
 archive <- c(
-  "outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds",
-  "outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds"
+  "outputs/fronts/velocity/polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds",
+  "outputs/fronts/thermal/polygons/thermal_front_persistence_q75_data_median39.rds"
 )
 qc <- data.frame(mask = names(masks), cells = terra::global(masks, "sum")[[1]],
                  differing_archive_cells = NA_real_)

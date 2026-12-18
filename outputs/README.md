@@ -1,14 +1,40 @@
-# Tracked reference inputs and historical outputs
+# Analysis outputs
 
-| Location | Role |
+## Full paper
+
+The local manuscript assets come from GRIT run `fronts-analysis-106-f0cd107`.
+The run used the verified pilot front and ocean masks, and the species maps
+from the data-prep working batch.
+
+| Product | Location |
 | --- | --- |
-| [Velocity polygons](fsle_front_polygons/) and [thermal polygons](thermal_front_polygons/) | Verified inputs used by the active front-preparation stage |
-| [Global FSLE quartile rasters](fsle_quartiles_global/) | Archived persistence products. Q3 supports reconstruction of the verified velocity mask. |
-| [Main figures](figures/main/) and [main tables](tables/main/) | Brief Report comparison assets |
-| [Historical count raster](count_per_pixel_birdlife_plus_sdms.tif) and [combined count RDS](combined_masked_sum_spsN.rds) | Historical exposure derivatives |
-| [Boundaries](boundaries/) | Historical Longhurst trial inputs |
+| Main map | [Figure 1](figures/main/figure_1.png) |
+| Regional results | [Area summary](tables/main/area_stats_inside_outside_by_lat_band.csv) and [inside-to-outside ratios](tables/main/inside_outside_exposure_ratio_summary.csv) |
+| Species checks | [Exposure QC](tables/qc/species_exposure_qc.csv) |
+| Gridded counts | [Exposure GeoTIFF](exposure/species_exposure.tif) |
+| Run records | [Input inventories, settings, manifest, and checksums](provenance/fronts-analysis-106-f0cd107/) |
 
-The [Brief Report baseline](../docs/brief_report_baseline.md) lists the archived
-reference checksums. The current workflow writes new run directories under
-shared GRIT storage. See the [GRIT run guide](../docs/roadmap-analysis-on-grit.md)
-for the locations and dry-run commands.
+The ratio report was generated locally from the copied production area table.
+From the repository root, verify the manuscript copies and front reference
+files with:
+
+```bash
+shasum -a 256 -c outputs/provenance/fronts-analysis-106-f0cd107/SHA256SUMS
+```
+
+## Front products and boundaries
+
+- [Velocity persistence rasters](fronts/velocity/persistence/) include the
+  archived Q3 raster used to verify the velocity reconstruction.
+- [Velocity polygons](fronts/velocity/polygons/) and [thermal polygons](fronts/thermal/polygons/)
+  hold the verified reference masks used in stage 03.
+- [Longhurst boundaries](boundaries/longhurst/) belong to the archived
+  bioregional trial.
+
+## Brief Report
+
+The historical [figures](brief_report/figures/), [tables](brief_report/tables/),
+and [exposure rasters](brief_report/exposure/) support baseline comparisons.
+See the [baseline record](../docs/brief_report_baseline.md) for their revisions,
+checksums, and historical calculation. New GRIT jobs write to separate shared
+run directories. See the [GRIT run guide](../docs/roadmap-analysis-on-grit.md).

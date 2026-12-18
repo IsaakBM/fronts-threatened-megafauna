@@ -71,7 +71,14 @@ fronts-threatened-megafauna/
   data/
     raw/                          # Metadata, placeholders, and access notes only
     processed/                    # Small derived products or documented placeholders
-  outputs/                        # Verified front inputs and Brief Report assets
+  outputs/
+    figures/                      # Full-paper figures
+    tables/                       # Full-paper summaries and species QC
+    exposure/                     # Full-paper exposure raster
+    fronts/                       # Verified polygons and FSLE persistence
+    boundaries/                   # Longhurst trial inputs
+    provenance/                   # Settings, input inventories, checksums
+    brief_report/                 # Historical figures, tables, and exposure
   docs/                           # Reproducibility and provenance documentation
   manuscript/                     # Manuscript metadata and repo crosswalk only
 ```
@@ -83,13 +90,11 @@ The working manuscript `.docx` is intentionally not included. See
 
 ### Included manuscript-linked derived products
 
-The checkout holds verified front inputs and historical products for comparison:
-
-- Brief Report figures and tables under `outputs/figures/main/` and `outputs/tables/main/`
-- canonical front-polygon products under `outputs/fsle_front_polygons/` and `outputs/thermal_front_polygons/`
-- global FSLE persistence rasters under `outputs/fsle_quartiles_global/`
-- key species-exposure derivatives such as `outputs/count_per_pixel_birdlife_plus_sdms.tif`
-- small metadata files under `data/raw/metadata/`
+The checkout holds the [full-paper outputs](outputs/README.md), the verified
+velocity and thermal front products, and the [Brief Report reference
+assets](docs/brief_report_baseline.md). Full-paper figures and summaries are in
+`outputs/figures/main/` and `outputs/tables/main/`. The Brief Report copies live
+under `outputs/brief_report/`. Complete runs remain in shared GRIT storage.
 
 ### Non-redistributable source data
 

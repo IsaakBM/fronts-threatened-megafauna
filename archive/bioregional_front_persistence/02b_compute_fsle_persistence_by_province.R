@@ -56,7 +56,7 @@ source("archive/bioregional_front_persistence/R/fsle_quartiles_provinces_hpc.R")
 fsle_dir <- "/home/sandbox-sparc/AVISO_monthly_rs"
 
 # Province raster aligned to FSLE grid (Longhurst IDs)
-prov_raster <- "/home/sandbox-sparc/fronts-threatened-megafauna/outputs/boundaries/longhurst_prov_id_fslegrid.tif"
+prov_raster <- "/home/sandbox-sparc/fronts-threatened-megafauna/outputs/boundaries/longhurst/longhurst_prov_id_fslegrid.tif"
 
 outdir   <- "/scratch/sparc/fsle_quartiles_global_provinces"
 

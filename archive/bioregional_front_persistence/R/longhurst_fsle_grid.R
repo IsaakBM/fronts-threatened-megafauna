@@ -7,8 +7,8 @@ library(sf)
 # ---- paths (edit these) ----
 lgh_shp    <- "data/boundaries/longhurst/Longhurst_world_v4_2010.shp"
 fsle_rs    <- "data/fronts_dynamical/dt_global_allsat_madt_fsle_2019-04.tif"
-out_tif    <- "outputs/boundaries/longhurst_prov_id_fslegrid.tif"
-out_lookup <- "outputs/boundaries/longhurst_prov_lookup.csv"
+out_tif    <- "outputs/boundaries/longhurst/longhurst_prov_id_fslegrid.tif"
+out_lookup <- "outputs/boundaries/longhurst/longhurst_prov_lookup.csv"
 
 # dir.create(dirname(out_tif), recursive = TRUE, showWarnings = FALSE)
 

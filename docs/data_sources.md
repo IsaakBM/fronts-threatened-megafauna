@@ -39,19 +39,19 @@ provides the archived velocity-polygon reconstruction input. The remaining
 products below support historical comparisons. The
 [full-paper handoff](full_paper_data_handoff.md) identifies the active species data.
 
-- `outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL.png`
-- `outputs/figures/main/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL_cropped.png`
-- `outputs/tables/main/area_stats_inside_outside_by_lat_band.csv`
-- `outputs/tables/main/fronts_analysis_tables.xlsx`
-- `outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds`
-- `outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds`
-- `outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q1_pct.tif`
-- `outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q2_pct.tif`
-- `outputs/fsle_quartiles_global/fsle_quartiles_1994_2022_Q3_pct.tif`
-- `outputs/count_per_pixel_birdlife_plus_sdms.tif`
-- `outputs/combined_masked_sum_spsN.rds`
-- `outputs/boundaries/longhurst_prov_lookup.csv`
-- `outputs/boundaries/longhurst_prov_id_fslegrid.tif`
+- `outputs/brief_report/figures/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL.png`
+- `outputs/brief_report/figures/species_threat_fronts_AquaXBirdlife_insideOutside_dualPoly_v01a_simplified_FINAL_cropped.png`
+- `outputs/brief_report/tables/area_stats_inside_outside_by_lat_band.csv`
+- `outputs/brief_report/tables/fronts_analysis_tables.xlsx`
+- `outputs/fronts/velocity/polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds`
+- `outputs/fronts/thermal/polygons/thermal_front_persistence_q75_data_median39.rds`
+- `outputs/fronts/velocity/persistence/fsle_quartiles_1994_2022_Q1_pct.tif`
+- `outputs/fronts/velocity/persistence/fsle_quartiles_1994_2022_Q2_pct.tif`
+- `outputs/fronts/velocity/persistence/fsle_quartiles_1994_2022_Q3_pct.tif`
+- `outputs/brief_report/exposure/count_per_pixel_birdlife_plus_sdms.tif`
+- `outputs/brief_report/exposure/combined_masked_sum_spsN.rds`
+- `outputs/boundaries/longhurst/longhurst_prov_lookup.csv`
+- `outputs/boundaries/longhurst/longhurst_prov_id_fslegrid.tif`
 - `data/raw/metadata/meta_species.csv`
 - `data/raw/metadata/seabird_gfw_roadmap.csv`
 

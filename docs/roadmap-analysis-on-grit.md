@@ -31,8 +31,8 @@ This optional raw rebuild uses the January 1994–August 2022 inventory, with Ju
 
 ```bash
 bash scripts/runners/run_03_build_front_hotspot_polygons.sh "$run_dir/fronts" \
-  outputs/fsle_front_polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds \
-  outputs/thermal_front_polygons/thermal_front_persistence_q75_data_median39.rds \
+  outputs/fronts/velocity/polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds \
+  outputs/fronts/thermal/polygons/thermal_front_persistence_q75_data_median39.rds \
   naturalearth --verify-archive
 ```
 
@@ -59,6 +59,13 @@ bash scripts/runners/run_07_summarize_inside_outside_area.sh \
 
 The table contains one row per front definition, zone, and latitude band. It reports ocean area, exposed area, species-area totals, exposed-area proportions, and area-weighted mean exposed species. The combined mask defines the primary comparison. Velocity and thermal layers support the individual comparisons.
 
+The companion `inside_outside_exposure_ratio_summary.csv` pairs the inside and
+outside rows for both exposure measures. It reports inside divided by outside and
+the relative percentage difference, calculated as 100 × (ratio − 1). A ratio of
+1.5 indicates 50% higher inside. Ratios and relative differences are blank when
+the outside value is zero or missing. Use the `union` and `global` row for the main
+global comparison.
+
 ## 5. Figure 1
 
 ```bash
@@ -71,6 +78,13 @@ archived Figure 1 styling. It uses a full-globe Robinson projection, the exact
 inside and outside palettes, and separate blue thermal and red velocity outlines.
 Both richness legends share breaks calculated from the run’s positive ocean cells.
 Outline simplification applies to the display.
+
+## Manuscript copies in the checkout
+
+The verified copy of the completed 106-species run is organized under
+[`outputs/`](../outputs/README.md) by product type. GRIT commands still target
+a fresh run directory in shared storage. Use the main figure and table folders
+for the full paper and `outputs/brief_report/` for historical comparisons.
 
 ## Runtime and records
 
