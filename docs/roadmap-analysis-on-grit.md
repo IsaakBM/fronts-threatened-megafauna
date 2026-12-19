@@ -85,6 +85,16 @@ inside and outside palettes, and separate blue thermal and red velocity outlines
 Both richness legends share breaks calculated from the run’s positive ocean cells.
 Outline simplification applies to the display.
 
+For a simplified full-globe backup, append `--simplified` to the Stage 09
+command and use a separate output directory. This writes
+`figure_1_simplified.png` with lighter grid lines and no coordinate labels.
+The geographic extent, class breaks, palettes and legends stay the same.
+
+For the June manuscript's cropped view, append `--crop-poles` and use a
+separate output directory. This writes `figure_1_cropped.png` with a view
+from 60°S to 75°N. The cutoff and legend classes still use the global grid,
+and the area tables use the full ocean domain.
+
 ## Manuscript copies in the checkout
 
 The verified copy of the completed 106-species run is organized under

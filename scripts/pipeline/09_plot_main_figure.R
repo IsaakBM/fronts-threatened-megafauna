@@ -12,7 +12,12 @@
 source("R/roadmap_analysis.R")
 
 # --- 1) Read the exposure and analysis masks ------------------------------------
-args <- roadmap_args(c("OUTPUT_DIR", "FRONT_OUTPUT_DIR", "EXPOSURE_OUTPUT_DIR"))
+args <- roadmap_args(c("OUTPUT_DIR", "FRONT_OUTPUT_DIR", "EXPOSURE_OUTPUT_DIR",
+                       "[--crop-poles|--simplified]"), 3L)
+variant <- if (length(args) == 4L) args[[4]] else "default"
+crop_poles <- variant == "--crop-poles"
+simplified <- variant == "--simplified"
+if (length(args) == 4L && !crop_poles && !simplified) stop("Expected --crop-poles or --simplified.")
 outdir <- args[[1]]
 mask_path <- file.path(args[[2]], "front_masks.tif")
 exposure_path <- file.path(args[[3]], "species_exposure.tif")
@@ -111,28 +116,41 @@ map_colors <- matrix(palette[terra::values(projected)], nrow = terra::nrow(proje
                      ncol = terra::ncol(projected), byrow = TRUE)
 bounds <- terra::ext(projected)
 frame <- sf::st_bbox(footprint)
+# Clip the projected view only. Breaks still come from all positive ocean cells.
+view_y <- frame[c("ymin", "ymax")] + c(-500000, 100000)
+if (crop_poles) {
+  crop_limits <- sf::st_sfc(sf::st_point(c(0, -60)), sf::st_point(c(0, 75)), crs = 4326)
+  view_y <- sf::st_coordinates(sf::st_transform(crop_limits, robinson))[, "Y"]
+}
+figure_height <- if (crop_poles) 5.7 else 7
+figure_name <- switch(variant, "--crop-poles" = "figure_1_cropped.png",
+                      "--simplified" = "figure_1_simplified.png", "figure_1.png")
+if (simplified) view_y <- frame[c("ymin", "ymax")] + c(-100000, 100000)
+view_x <- frame[c("xmin", "xmax")] + c(if (simplified) -100000 else -450000, 100000)
 map <- ggplot2::ggplot() +
   ggplot2::annotation_raster(map_colors, bounds$xmin, bounds$xmax, bounds$ymin, bounds$ymax) +
-  ggplot2::geom_sf(data = graticule, color = "#BFBFBF", linewidth = 0.25, alpha = 0.8) +
+  ggplot2::geom_sf(data = graticule, color = "#BFBFBF", linewidth = 0.25, alpha = if (simplified) 0.32 else 0.8) +
   ggplot2::geom_sf(data = velocity, color = front_colors[["Velocity"]], fill = NA,
                    linewidth = 0.3) +
   ggplot2::geom_sf(data = thermal, color = front_colors[["Thermal"]], fill = NA,
                    linewidth = 0.3) +
   ggplot2::geom_sf(data = land, fill = "grey20", color = "grey30", linewidth = 0.2) +
   ggplot2::geom_sf(data = footprint, color = "grey50", linewidth = 0.75) +
-  ggplot2::geom_sf_text(data = axis_labels, ggplot2::aes(label = label), nudge_y = -250000,
-                        size = 3, color = "grey30") +
-  ggplot2::annotate("text", x = frame[["xmin"]] - 220000, y = 0,
-                    label = "0°", size = 3, color = "grey30") +
+  (if (!crop_poles && !simplified) ggplot2::geom_sf_text(
+    data = axis_labels, ggplot2::aes(label = label), nudge_y = -250000,
+    size = 3, color = "grey30"
+  )) +
+  (if (!simplified) ggplot2::annotate("text", x = frame[["xmin"]] - 220000, y = 0,
+                    label = "0°", size = 3, color = "grey30")) +
   ggplot2::coord_sf(crs = sf::st_crs(robinson), default_crs = sf::st_crs(robinson),
-                    xlim = frame[c("xmin", "xmax")] + c(-450000, 100000),
-                    ylim = frame[c("ymin", "ymax")] + c(-500000, 100000),
+                    xlim = view_x,
+                    ylim = view_y,
                     expand = FALSE, datum = NA) +
   ggplot2::theme_void()
 
 # Stack the two count legends in descending order above the front outlines.
 group_height <- 0.47 + 0.24 * n_classes
-legend_top <- 3.5 + group_height + 0.36
+legend_top <- figure_height / 2 + group_height + 0.36
 figure <- grid::grobTree(
   grid::grobTree(ggplot2::ggplotGrob(map),
                  vp = grid::viewport(x = 0, width = 0.91, just = "left")),
@@ -145,12 +163,14 @@ figure <- grid::grobTree(
     vp = grid::viewport(x = 0.917, width = 0.083, just = "left")
   )
 )
-ggplot2::ggsave(file.path(outdir, "figure_1.png"), plot = figure, width = 14, height = 7,
+ggplot2::ggsave(file.path(outdir, figure_name), plot = figure, width = 14, height = figure_height,
                 units = "in", dpi = 300, bg = "white", device = grDevices::png,
                 type = "cairo")
 roadmap_record(outdir, c(
   "Classification: shared ocean and union masks on the native 0.05-degree grid.",
   paste("Shared quartile breaks from positive ocean cells:", paste(breaks, collapse = ", ")),
-  "Display: Robinson projection, full globe with the archived palettes and legend layout, nearest-neighbor classes at 10 km.",
+  paste("Display: Robinson projection,",
+        if (crop_poles) "view cropped to 60 S–75 N" else if (simplified) "full globe without axis labels, lighter graticules" else "full globe",
+        "with the archived palettes and legend layout, nearest-neighbor classes at 10 km."),
   "Front outlines simplified at 0.2 degrees for display."
 ), c(mask_path, exposure_path, polygon_paths))

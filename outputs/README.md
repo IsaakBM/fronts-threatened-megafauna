@@ -9,6 +9,7 @@ from the data-prep working batch.
 | Product | Location |
 | --- | --- |
 | Main map | [Figure 1](figures/main/figure_1.png) |
+| Alternate maps | [Simplified full globe](figures/main/figure_1_simplified.png) and [60°S–75°N manuscript crop](figures/main/figure_1_cropped.png) |
 | High-exposure areas | [Inside/outside high-exposure summary](tables/main/high_exposure_inside_outside_by_lat_band.csv) |
 | Regional results | [Area summary](tables/main/area_stats_inside_outside_by_lat_band.csv) and [inside-to-outside ratios](tables/main/inside_outside_exposure_ratio_summary.csv) |
 | Species checks | [Exposure QC](tables/qc/species_exposure_qc.csv) |
@@ -22,6 +23,8 @@ the global 75th percentile among positive-exposure ocean cells. This is the
 highest Figure 1 class (24–43 species in the 106-species results). In the
 `union` / `global` row, high exposure covers 16.0% of ocean area inside
 persistent fronts and 10.0% outside, a 1.60-fold ratio.
+Both alternate maps were rendered locally using the same verified inputs and
+global legend breaks as the full-globe figure.
 From the repository root, verify the manuscript copies and front reference
 files with:
 

@@ -33,6 +33,8 @@ data/processed/species/*
 outputs/figures/main/*
 !outputs/figures/main/.gitkeep
 !outputs/figures/main/figure_1.png
+!outputs/figures/main/figure_1_cropped.png
+!outputs/figures/main/figure_1_simplified.png
 outputs/figures/supplement/*
 !outputs/figures/supplement/.gitkeep
 outputs/tables/main/*
