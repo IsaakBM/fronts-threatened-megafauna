@@ -1,10 +1,30 @@
 # ==============================================================================
-# Ocean Fronts Roadmap | Shared analysis inputs and run records
+#  Ocean Fronts Roadmap | Shared analysis functions
+#
+#  Author: Isaac Brito-Morales
+#  Email:  ibrito@conservation.org
+#
+#  Purpose
+#    Check the analysis grid, record inputs and compute the statistics
+#    shared by the area summaries and Figure 1.
+#
+#  Use
+#    Source this file from the repository root with source("R/roadmap_analysis.R").
+#    Each pipeline stage supplies its own positional arguments and input paths.
+#
+#  Outputs
+#    roadmap_record() writes input_files.csv and settings.txt in the stage
+#    directory. The calling scripts write the rasters, tables and figures.
 # ==============================================================================
 
-# --- 1) Validate stage arguments and grid --------------------------------------
+# --- 1) Validate stage arguments and the 0.05-degree grid ---------------------
 
 #' Read the positional arguments for a pipeline stage
+#'
+#' For a direct R run, create an empty output directory before starting.
+#' On GRIT the shared worker creates a temporary stage directory and moves
+#' it to the requested destination after the R script succeeds.
+#'
 #' @param usage Argument names shown in the usage message.
 #' @param required Number of required arguments.
 #' @return A character vector. The first argument is an empty output directory.
@@ -14,6 +34,7 @@ roadmap_args <- function(usage, required = length(usage)) {
     stop("Usage: Rscript ", sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE)),
          " ", paste(usage, collapse = " "), call. = FALSE)
   }
+
   output_dir <- args[[1]]
   if (!dir.exists(output_dir) ||
       length(list.files(output_dir, all.files = TRUE, no.. = TRUE))) {
@@ -26,6 +47,7 @@ roadmap_args <- function(usage, required = length(usage)) {
 #' Create the common global fishing-effort grid
 #' @return An empty 0.05-degree WGS84 SpatRaster.
 roadmap_grid <- function() {
+  # Use the same global extent and cell origins as the per-gear GFW rasters.
   terra::rast(ncols = 7200, nrows = 3600, xmin = -180, xmax = 180,
               ymin = -90, ymax = 90, crs = "EPSG:4326")
 }
@@ -43,7 +65,7 @@ roadmap_raster <- function(path, layers = 1L) {
   raster
 }
 
-# --- 2) Record run inputs and settings ------------------------------------------
+# --- 2) Record the input files, analysis settings and software versions -------
 
 #' Read a Git revision without changing the checkout
 #' @param directory Path inside the relevant checkout.
@@ -57,6 +79,10 @@ roadmap_revision <- function(directory) {
 }
 
 #' Record input file identities, scientific settings, and software versions
+#'
+#' Prefer the revision recorded by the job runner. For direct R calls,
+#' use the revision of the checkout in the current working directory.
+#'
 #' @param outdir Stage output directory.
 #' @param settings Character vector with one setting per line.
 #' @param paths Input paths to inventory.
@@ -71,6 +97,7 @@ roadmap_record <- function(outdir, settings, paths, hash = TRUE) {
       path, algo = "sha256", file = TRUE, serialize = FALSE
     ), character(1))
   }
+
   write.csv(inputs, file.path(outdir, "input_files.csv"), row.names = FALSE)
   writeLines(c(
     paste("Analysis revision:", Sys.getenv("ROADMAP_ANALYSIS_COMMIT",
@@ -81,9 +108,14 @@ roadmap_record <- function(outdir, settings, paths, hash = TRUE) {
   invisible(inputs)
 }
 
-# --- 3) Share the exposure classes used in Figure 1 and the tables ----------------
+# --- 3) Calculate the common class boundaries for Steps 07 and 09 -------------
 
 #' Compute quartile breaks for positive counts on the native ocean grid
+#'
+#' Each positive cell contributes one observation to the global distribution.
+#' Step 07 uses the fourth break to define high exposure. Step 09 uses all
+#' distinct breaks for both map legends.
+#'
 #' @param ocean_exposure A raster with positive exposed-species counts and NoData
 #'   elsewhere.
 #' @return The five type-7 quantiles before removing ties, or missing values
@@ -93,15 +125,18 @@ roadmap_exposure_quantiles <- function(ocean_exposure) {
   if (is.null(values) || !nrow(values)) return(rep(NA_real_, 5L))
   values <- values[order(values$value), ]
 
-  # Use the frequency table to locate order statistics without expanding cells.
+  # Locate the two ranks bracketing each type-7 quantile in the cumulative
+  # frequency table. This avoids expanding a vector of all positive cells.
   positions <- 1 + (sum(values$count) - 1) * seq(0, 1, 0.25)
   cumulative <- cumsum(values$count)
   lower <- values$value[findInterval(floor(positions) - 1, cumulative) + 1L]
   upper <- values$value[findInterval(ceiling(positions) - 1, cumulative) + 1L]
+
+  # Interpolate between ranks using the fractional part of each position.
   lower + (positions %% 1) * (upper - lower)
 }
 
-# --- 4) Summarize inside-to-outside exposure comparisons -------------------------
+# --- 4) Pair inside and outside rows and compare coverage and mean richness ---
 
 #' Pair the inside and outside rows of an area summary
 #' @param summary Area summary with front, band, and zone columns.
@@ -112,10 +147,14 @@ roadmap_zone_pairs <- function(summary) {
       any(!summary$zone %in% c("inside", "outside"))) {
     stop("Expected area summaries with front, latitude band, and inside/outside zone.")
   }
+
+  # Match by front definition and latitude band so row order cannot
+  # change the pair of denominators used in a comparison.
   inside <- summary[summary$zone == "inside", ]
   outside <- summary[summary$zone == "outside", ]
   inside_key <- paste(inside$front, inside$band)
   outside_key <- paste(outside$front, outside$band)
+
   if (!length(inside_key) || anyDuplicated(inside_key) || anyDuplicated(outside_key) ||
       !setequal(inside_key, outside_key)) {
     stop("Expected one inside and one outside row per front and latitude band.")
@@ -132,12 +171,16 @@ roadmap_exposure_ratios <- function(summary) {
   required <- c("area_km2", "proportion_ocean_area_exposed",
                 "area_weighted_mean_exposed_species")
   if (!all(required %in% names(summary))) stop("Expected area and exposure statistics.")
+
   paired <- roadmap_zone_pairs(summary)
   inside <- paired$inside
   outside <- paired$outside
 
+  # Coverage uses ocean area with any exposure. Mean richness uses the
+  # sum of species-km². Both have the full zone ocean area as denominator.
   area_ratio <- inside$proportion_ocean_area_exposed /
     ifelse(outside$proportion_ocean_area_exposed > 0, outside$proportion_ocean_area_exposed, NA_real_)
+
   mean_ratio <- inside$area_weighted_mean_exposed_species /
     ifelse(outside$area_weighted_mean_exposed_species > 0,
            outside$area_weighted_mean_exposed_species, NA_real_)
@@ -158,7 +201,15 @@ roadmap_exposure_ratios <- function(summary) {
   )
 }
 
+# --- 5) Compare the prevalence and location of high-exposure area -------------
+
+
 #' Compare the share of ocean area in the upper exposure class
+#'
+#' The within-zone percentages describe how much of each zone exceeds the
+#' cutoff. The final two columns describe the fraction of all ocean and
+#' the fraction of all high-exposure area that lie inside fronts.
+#'
 #' @param summary Area summary with a high-exposure area total for each zone.
 #' @param cutoff Global 75th percentile of positive ocean-cell species counts.
 #' @return One row per front definition and latitude band.
@@ -166,11 +217,16 @@ roadmap_high_exposure_summary <- function(summary, cutoff) {
   paired <- roadmap_zone_pairs(summary)
   inside <- paired$inside
   outside <- paired$outside
+
   inside_share <- inside$high_exposure_area_km2 /
     ifelse(inside$area_km2 > 0, inside$area_km2, NA_real_)
   outside_share <- outside$high_exposure_area_km2 /
     ifelse(outside$area_km2 > 0, outside$area_km2, NA_real_)
+
+  # When neither zone reaches the threshold, both shares can be zero.
+  # Their ratio and the front share of total high-exposure area are undefined.
   ratio <- inside_share / ifelse(outside_share > 0, outside_share, NA_real_)
+
   total_area <- inside$area_km2 + outside$area_km2
   total_high_area <- inside$high_exposure_area_km2 + outside$high_exposure_area_km2
 

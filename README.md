@@ -5,51 +5,48 @@
 [![Lifecycle: research compendium](https://img.shields.io/badge/lifecycle-research%20compendium-orange.svg)](https://www.reproducibilitynetwork.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![DOI: pending](https://img.shields.io/badge/DOI-Zenodo%20pending-lightgrey.svg)](https://zenodo.org/)
-[![Status](https://img.shields.io/badge/status-paper%20submission%20draft-lightgrey.svg)]()
+![Status](https://img.shields.io/badge/status-paper%20submission%20draft-lightgrey.svg)
 
-This repository contains the curated R code, workflow scripts, output
-structure, and reproducibility documentation for the manuscript:
+This repository contains the R workflow, figures and tables for the full paper.
 
 > *Ocean Fronts Concentrate Fishing Pressure on Threatened Megafauna*  
 > Lee Hannah, Sarayu Ramnath, Kylie L. Scales, Vincent Rossi, Ana Sequeira, Tammy E. Davies, Elliott Hazen, Daniel Dunn, Peter I. Miller, Sophie Laran, Valeria Falabella, Lenaya-Aiden Gonzales, Isaac Brito-Morales  
 > Prepared for submission to *Proceedings of the National Academy of Sciences* (PNAS).  
 > Working repository title: `fronts-threatened-megafauna`
 
-This repository contains the active full-paper workflow and selected historical
-references curated from `gfw_roadmap`. The [Brief Report archive](archive/brief_report/README.md)
-holds the superseded analysis scripts and their helpers.
+## Full-paper analysis
+
+The [species manifest](outputs/provenance/fronts-analysis-106-f0cd107/exposure/species_manifest.csv)
+lists 107 species. The data-prep repository supplied 106 maps, covering
+66 AquaX species and 40 seabirds with BirdLife ranges. The Australian
+Sea Lion is awaiting a range model. We retained all 106 maps, including
+four with no positive recorded effort from the assigned gears.
+
+For each 0.05° cell, we count the species whose mapped range overlaps
+positive recorded fishing hours from their assigned gears. The counts
+describe potential spatial exposure. See the [manuscript crosswalk](docs/manuscript_crosswalk.md)
+for the definitions, denominators and results.
+
+- View [Figure 1](outputs/figures/main/figure_1.png) and the
+  [high-exposure comparison](outputs/tables/main/high_exposure_inside_outside_by_lat_band.csv).
+- Check the [working inputs](docs/full_paper_data_handoff.md) and
+  [reproduce the comparisons from the saved tables](docs/reproducibility_notes.md).
+- Preview the [GRIT workflow](docs/roadmap-analysis-on-grit.md) using
+  the recorded species batch and front masks. The formal release is pending.
 
 ## Workflow map
 
-The [GRIT run guide](docs/roadmap-analysis-on-grit.md) gives the dry-run
-commands for the five full-paper R stages. The current workflow uses the verified species-map batch and
-archived front definitions while the formal data release is pending.
-
 | Stage | Entry point | Products |
 | --- | --- | --- |
-| Raw velocity persistence | [FSLE](scripts/pipeline/02_compute_fsle_persistence_global.R) | Daily-quartile persistence rasters and AVISO inventory |
-| Front and ocean masks | [Front polygons and analysis masks](scripts/pipeline/03_build_front_hotspot_polygons.R) | Velocity, thermal, union, and ocean masks on the common grid |
-| Species exposure | [Count raster](scripts/pipeline/06_count_species_exposure.R) | Positive-hours species counts and per-species checks |
-| Front comparisons | [Inside and outside area](scripts/pipeline/07_summarize_inside_outside_area.R) | Global and latitude-band tables with ocean-only denominators |
-| Manuscript figure | [Figure 1](scripts/pipeline/09_plot_main_figure.R) | Robinson map from the same exposure and front classifications |
+| 02. Velocity persistence (optional rebuild) | [FSLE](scripts/pipeline/02_compute_fsle_persistence_global.R) | Daily-quartile persistence rasters and AVISO inventory |
+| 03. Front and ocean masks | [Front polygons and analysis masks](scripts/pipeline/03_build_front_hotspot_polygons.R) | Velocity, thermal, union, and ocean masks on the common grid |
+| 06. Species exposure | [Count raster](scripts/pipeline/06_count_species_exposure.R) | Positive-hours species counts and per-species checks |
+| 07. Front comparisons | [Inside and outside area](scripts/pipeline/07_summarize_inside_outside_area.R) | Global and latitude-band tables with ocean-only denominators |
+| 09. Manuscript figure | [Figure 1](scripts/pipeline/09_plot_main_figure.R) | Robinson map from the same exposure and front classifications |
 
-The [Brief Report baseline](docs/brief_report_baseline.md) records the archived
-inputs and results. See the [full-paper data handoff](docs/full_paper_data_handoff.md)
-for the release contract.
-
-## Submission Scope
-
-This repository is structured for manuscript review, coauthor inspection, and
-future archival. It is not a full raw-data vault.
-
-Important exclusions:
-
-- Peter Miller thermal front climatology source data are **not redistributed**
-  here.
-- Very large raw inputs and bulky intermediate products are **not tracked**
-  here, even where Git LFS might technically be possible.
-- Selected historical scripts are preserved under `archive/`. Exploratory code
-  and examples remain in the original working repository.
+The [Brief Report archive](archive/brief_report/README.md) preserves the
+earlier scripts from `gfw_roadmap`. The [baseline record](docs/brief_report_baseline.md)
+documents the earlier files and area denominator.
 
 ## Repository Layout
 
@@ -105,38 +102,24 @@ Access requires permission from:
 Plymouth Marine Laboratory  
 PIM@pml.ac.uk
 
-### Large raw and intermediate files intentionally excluded
+### External inputs
 
-Examples from the source working repository that remain excluded include:
-
-- `data/gfw_data_by_flag_and_gear_v20250820.parquet` (~9.3G)
-- `data/iucn_marine_clean_v02.rds` (~7.3G)
-- `data/fronts_dynamical/dt_global_allsat_madt_fsle_2019-04.tif` (~2.5G)
-- several AquaX SDM files >50M
-- many species-specific intermediate `.rds` products
-
-These are excluded by design. See:
-
-- `docs/data_sources.md`
-- `docs/reproducibility_notes.md`
-- `data/raw/README.md`
-
-## How To Use This Repository
-
-Use the [GRIT run guide](docs/roadmap-analysis-on-grit.md) from the repository
-root. The launchers take explicit input and output paths. On GRIT, each new
-analysis writes a separate directory under the shared run root.
+The source GFW Parquet, AquaX models, BirdLife polygons, individual
+species maps and raw AVISO stacks are held outside this repository.
+The [data sources](docs/data_sources.md) identify the versions, locations
+and access contacts. The [raw data directory](data/raw/README.md) contains
+metadata and access notes.
 
 ## Documentation Index
 
+- [Workflow overview](docs/workflow_overview.md)
+- [Scripts and GRIT launchers](docs/script_inventory.md)
+- [Data sources and access](docs/data_sources.md)
+- [Full-paper data handoff](docs/full_paper_data_handoff.md)
+- [Reproducibility notes](docs/reproducibility_notes.md)
+- [Known issues and assumptions](docs/known_issues_and_assumptions.md)
+- [Manuscript crosswalk](docs/manuscript_crosswalk.md)
 - [Brief Report baseline](docs/brief_report_baseline.md)
-- [Full paper data handoff](docs/full_paper_data_handoff.md)
-- `docs/workflow_overview.md`: plain-language workflow summary
-- `docs/script_inventory.md`: retained script inventory and rationale
-- `docs/data_sources.md`: source, owner, access, and exclusion notes
-- `docs/reproducibility_notes.md`: what is reproducible directly vs externally
-- `docs/known_issues_and_assumptions.md`: inherited caveats and cleanup notes
-- `docs/manuscript_crosswalk.md`: manuscript-to-repository linkage
 
 ## Code and Data Availability Statement Draft
 
@@ -147,7 +130,7 @@ restrictions, file size, or both. In particular, thermal front climatology
 source data belong to Peter Miller and require permission for access. Large raw
 and intermediate raster products are documented in the repository but excluded
 from version control. Reproduction therefore depends on obtaining the external
-source datasets described in `docs/data_sources.md`.
+source datasets described in the [data sources](docs/data_sources.md).
 
 ## License
 

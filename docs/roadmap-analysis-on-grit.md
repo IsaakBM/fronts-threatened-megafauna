@@ -4,33 +4,36 @@ Run the launchers from the analysis checkout. Each launcher previews its inputs,
 
 ## Run paths
 
-Use a new run ID for each analysis. The completed three-species pilot is in
-`/home/sandbox-sparc/fronts-threatened-megafauna-data/runs/fronts-analysis-pilot-acfe337/`.
-It includes the verified front and ocean masks. Reuse that exact mask directory
-for the 106-species run when comparing it to the pilot.
+The [completed full run](full_paper_data_handoff.md) used the front and
+ocean masks from the three-species pilot. For a new run using the same
+inputs, set the paths below and preview Steps 06, 07 and 09. Choose an
+unused run name if you repeat a revision. The preview prints the command
+before the submission checks for a clean checkout and a new destination.
 
 ```bash
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 run_dir="$run_root/fronts-analysis-106-$(git rev-parse --short HEAD)"
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
+overlap_dir=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep/outputs/species_gfw_overlap
 ```
 
-To prepare a new front-mask set, run step 03 and set `front_dir="$run_dir/fronts"`
-before previewing steps 07 and 09.
+Steps 02 and 03 describe separate rebuilds. If you prepare new masks in
+Step 03, set `front_dir="$run_dir/fronts"` for Steps 07 and 09. Keep the
+same mask directory for both stages.
 
-## 1. Velocity persistence
+## Step 02. Velocity persistence
 
 ```bash
-bash scripts/runners/run_02_compute_fsle_persistence_global.sh \
+DRY_RUN=1 bash scripts/runners/run_02_compute_fsle_persistence_global.sh \
   "$run_dir/fsle" /home/sandbox-sparc/AVISO_monthly_rs
 ```
 
-This optional raw rebuild uses the January 1994–August 2022 inventory, with June–December 1998 registered as missing. Use two explicit `YYYY-MM` arguments for a shorter check. The worker inventories input stacks and counts daily layers. It preserves the historical denominator and missing-cell handling. Use the archived Q3 raster or velocity polygon for the first analysis pilot.
+This optional raw rebuild uses the January 1994–August 2022 inventory, with June–December 1998 registered as missing. Use two explicit `YYYY-MM` arguments for a shorter check. The worker inventories input stacks and counts daily layers. It preserves the historical denominator and missing-cell handling. Step 03 can use the archived Q3 raster or velocity polygon directly.
 
-## 2. Front and ocean masks
+## Step 03. Front and ocean masks
 
 ```bash
-bash scripts/runners/run_03_build_front_hotspot_polygons.sh "$run_dir/fronts" \
+DRY_RUN=1 bash scripts/runners/run_03_build_front_hotspot_polygons.sh "$run_dir/fronts" \
   outputs/fronts/velocity/polygons/fsle_quartiles_1994_2022_Q3_pct_cut50.rds \
   outputs/fronts/thermal/polygons/thermal_front_persistence_q75_data_median39.rds \
   naturalearth --verify-archive
@@ -40,24 +43,29 @@ The velocity input may also be the Q3 persistence TIFF. The thermal input may be
 
 Use `naturalearth` for the archived medium-resolution land source or supply an explicit coastline polygon file. The output includes the exact land geometry used by the run. Fronts use cell-center assignment. The land mask uses touched cells, matching the archived land exclusion.
 
-## 3. Species exposure
+## Step 06. Species exposure
 
 ```bash
-bash scripts/runners/run_06_count_species_exposure.sh "$run_dir/exposure" \
-  /home/sandbox-sparc/fronts-threatened-megafauna-data-prep/outputs/species_gfw_overlap \
-  --pilot
+DRY_RUN=1 bash scripts/runners/run_06_count_species_exposure.sh \
+  "$run_dir/exposure" "$overlap_dir" --all
 ```
 
-The pilot uses Fiji Petrel, Craveri’s Murrelet, and Longhead Eagle Ray. Use `--all` for the 106 completed maps. The stage reports positive, zero-effort in-range, and outside-range cells by species. The selected cohort uses GFW `v20261019` for January 2016–December 2025. The run records the species manifest and raster checksums and the input checkout revision when available.
+Use `--all` for the 106 completed maps. The runner defaults to `--pilot`
+if the option is omitted. For the pilot, select a separate destination
+and use the same full species directory. The controls are Fiji Petrel,
+Craveri’s Murrelet and Longhead Eagle Ray. The two-species pilots in
+data-prep serve a different purpose.
 
-## 4. Area summaries
+The stage reports positive, zero-effort in-range, and outside-range cells by species. The selected cohort uses GFW `v20261019` for January 2016–December 2025. The run records the species manifest and raster checksums and the input checkout revision when available.
+
+## Step 07. Area summaries
 
 ```bash
-bash scripts/runners/run_07_summarize_inside_outside_area.sh \
+DRY_RUN=1 bash scripts/runners/run_07_summarize_inside_outside_area.sh \
   "$run_dir/tables" "$front_dir" "$run_dir/exposure"
 ```
 
-The table contains one row per front definition, zone, and latitude band. It reports ocean area, exposed area, species-area totals, exposed-area proportions, and area-weighted mean exposed species. The combined mask defines the primary comparison. Velocity and thermal layers support the individual comparisons.
+The file `area_stats_inside_outside_by_lat_band.csv` contains one row per front definition, zone, and latitude band. It reports ocean area, exposed area, species-area totals, exposed-area proportions, and area-weighted mean exposed species. The combined mask defines the primary comparison. Velocity and thermal layers support the individual comparisons.
 
 The companion `inside_outside_exposure_ratio_summary.csv` pairs the inside and
 outside rows for both exposure measures. It reports inside divided by outside and
@@ -68,14 +76,14 @@ global comparison.
 
 `high_exposure_inside_outside_by_lat_band.csv` reports the share of each
 zone's ocean area above the global 75th-percentile exposure count among
-positive ocean cells. The summary and Figure 1 use the same cutoff.
+positive ocean cells. The summary and Figure 1 use the same cutoff. For the recorded full run, Q75 was 23 and the highest class contained 24–43 species.
 The high-exposure table also reports the share of total high-exposure area
 inside fronts alongside the share of ocean area inside fronts.
 
-## 5. Figure 1
+## Step 09. Figure 1
 
 ```bash
-bash scripts/runners/run_09_plot_main_figure.sh \
+DRY_RUN=1 bash scripts/runners/run_09_plot_main_figure.sh \
   "$run_dir/figure" "$front_dir" "$run_dir/exposure"
 ```
 
@@ -97,7 +105,7 @@ and the area tables use the full ocean domain.
 
 ## Manuscript copies in the checkout
 
-The verified copy of the completed 106-species run is organized under
+The [run records and subsequent local calculations](reproducibility_notes.md) are organized under
 [`outputs/`](../outputs/README.md) by product type. GRIT commands still target
 a fresh run directory in shared storage. Use the main figure and table folders
 for the full paper and `outputs/brief_report/` for historical comparisons.
