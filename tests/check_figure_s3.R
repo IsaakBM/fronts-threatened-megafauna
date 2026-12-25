@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 source("R/regional_effort.R")
 
@@ -89,7 +90,7 @@ files <- read.csv(file.path(saved, "input_files.csv"))
 stopifnot(nrow(files) == 15, !anyDuplicated(files$path),
           identical(files$path[1:7], original$path[index]),
           identical(files$sha256[1:7], original$sha256[index]))
-verify_recorded_files(files$path[-(1:7)], files$sha256[-(1:7)])
+verify_publication(files$path[-(1:7)], files$sha256[-(1:7)])
 pdf <- file.path(saved, "figure_s3.pdf")
 png <- file.path(saved, "figure_s3.png")
 stopifnot(identical(readBin(pdf, "raw", 4), charToRaw("%PDF")),

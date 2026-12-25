@@ -36,6 +36,10 @@ outdir <- args[[1]]
 mask_path <- file.path(args[[2]], "front_masks.tif")
 exposure_path <- file.path(args[[3]], "species_exposure.tif")
 
+if (nzchar(Sys.getenv("ROADMAP_RUN_DIR"))) {
+  source("R/recorded_inputs.R", local = TRUE)
+  verify_analysis_grid(exposure_path, mask_path)
+}
 masks <- roadmap_front_masks(mask_path)
 exposure <- roadmap_raster(exposure_path)
 

@@ -51,7 +51,7 @@ regions <- regions[regions$front_definition == "union", ]
 rules <- c("fixed", "cohort")
 reference <- full$high_exposure_inside_to_outside_ratio[full$threshold_rule == "fixed"]
 cutoff <- unique(full$minimum_high_exposure_species)
-stopifnot(identical(cutoff, 24L), identical(full$threshold_rule, rules),
+stopifnot(identical(cutoff, high_minimum(full)), identical(full$threshold_rule, rules),
           all(full$n_species == 106), all(full$high_exposure_inside_to_outside_ratio == reference),
           nrow(single) == 212, all(single$n_species == 105),
           all(table(single$member, single$threshold_rule) == 1),
@@ -59,14 +59,15 @@ stopifnot(identical(cutoff, 24L), identical(full$threshold_rule, rules),
           nrow(regions) == 6, all(abs(regions$global_ratio - reference) < 1e-8),
           all(regions$minimum_high_exposure_species == cutoff))
 
-# The four species with zero recorded effort retain their places in
+# All species with zero recorded effort retain their places in
 # both series. Removing any one of them leaves the full ratio unchanged.
 zero <- single[!single$positive_effort, ]
-stopifnot(nrow(zero) == 8, all(abs(zero$high_exposure_inside_to_outside_ratio - reference) < 1e-8))
+stopifnot(nrow(zero) == 2 * length(unique(zero$member)),
+          all(abs(zero$high_exposure_inside_to_outside_ratio - reference) < 1e-8))
 for (x in list(single, groups)) {
   fixed <- x$threshold_rule == "fixed"
   stopifnot(all(x$minimum_high_exposure_species[fixed] == cutoff),
-            all(x$minimum_high_exposure_species[!fixed] == floor(x$cohort_q75[!fixed]) + 1))
+            isTRUE(all.equal(x$minimum_high_exposure_species[!fixed], floor(x$cohort_q75[!fixed]) + 1)))
 }
 
 # --- 2) Match the range sources to the corresponding taxonomic selections -----
@@ -89,7 +90,7 @@ stopifnot(setequal(groups$member, names(taxa)), !anyNA(index),
           all((single$taxonomic_group == "Seabirds") == (single$range_source == "BirdLife")),
           isTRUE(all.equal(source_rows[measures], birds[index, measures], check.attributes = FALSE)),
           all(is.na(groups$high_exposure_inside_to_outside_ratio) ==
-                (groups$maximum_exposed_species < groups$minimum_high_exposure_species)))
+                (is.na(groups$outside_ocean_area_high_exposure_pct) | groups$outside_ocean_area_high_exposure_pct == 0)))
 message("PASS  Both threshold rules, zero-effort species and equivalent range-source selections")
 
 # --- 3) Retain the original values and order the rows for each panel ----------
@@ -107,9 +108,7 @@ alone <- groups[groups$comparison == "group_only" & groups$threshold_rule == "co
 omitted <- omitted[match(names(taxa), omitted$member), ]
 alone <- alone[match(names(taxa), alone$member), ]
 stopifnot(identical(omitted$member, names(taxa)), identical(alone$member, names(taxa)),
-          all(omitted$n_species + alone$n_species == full$n_species[1]),
-          identical(omitted$member[is.na(omitted$high_exposure_inside_to_outside_ratio)], "Sharks & Rays"),
-          all(is.finite(alone$high_exposure_inside_to_outside_ratio)))
+          all(omitted$n_species + alone$n_species == full$n_species[1]))
 bands <- c("tropics_north", "tropics_south", "temperate_north",
            "temperate_south", "polar_north", "polar_south")
 stopifnot(setequal(regions$omitted_region, bands))
@@ -154,6 +153,7 @@ figure_text <- function(label, x, y, size = 8, face = "plain", colour = ink, jus
 #' @return Ranked omission plot with its observed sensitivity range.
 omission_plot <- function(rule, left, colour) {
   x <- single[single$threshold_rule == rule, ]
+  x <- x[is.finite(x$high_exposure_inside_to_outside_ratio), ]
   limits <- range(x$high_exposure_inside_to_outside_ratio)
   minimum <- sort(unique(x$minimum_high_exposure_species))
   title <- if (rule == "fixed") {
@@ -163,11 +163,16 @@ omission_plot <- function(rule, left, colour) {
   }
   # Identify the two omissions at the ends of each range. Offset only
   # the labels and draw the leaders behind the original points.
-  label_y <- if (rule == "fixed") c(1.46, 1.92) else c(1.36, 1.75)
+  bounds <- range(c(reference, single$high_exposure_inside_to_outside_ratio), finite = TRUE)
+  padding <- max(0.04, diff(bounds) * 0.3)
+  axis <- bounds + c(-1, 1) * padding
+  ticks <- pretty(bounds, 3)
+  ticks <- ticks[ticks >= axis[1] & ticks <= axis[2]]
+  label_y <- bounds + c(-1, 1) * padding * 0.55
   label_x <- if (rule == "fixed") c(10, 82) else c(24, 97)
   ends <- c(1, nrow(x))
   plot <- ggplot2::ggplot(x, ggplot2::aes(rank, high_exposure_inside_to_outside_ratio)) +
-    ggplot2::geom_hline(yintercept = c(1.4, 1.8), colour = guide, linewidth = 0.25) +
+    ggplot2::geom_hline(yintercept = ticks, colour = guide, linewidth = 0.25) +
     ggplot2::geom_hline(yintercept = reference, colour = "grey35",
                         linewidth = 0.35, linetype = "dashed") +
     ggplot2::annotate("segment", x = ends, y = limits, xend = label_x, yend = label_y,
@@ -177,7 +182,7 @@ omission_plot <- function(rule, left, colour) {
     ggplot2::geom_point(colour = colour, size = 1.25, stroke = 0, shape = 16) +
     ggplot2::scale_x_continuous(breaks = c(1, 25, 50, 75, 106), limits = c(-1, 108),
                                 expand = c(0, 0)) +
-    ggplot2::scale_y_continuous(breaks = c(1.4, 1.6, 1.8), limits = c(1.32, 1.96),
+    ggplot2::scale_y_continuous(breaks = ticks, limits = axis,
                                 expand = c(0, 0)) +
     ggplot2::labs(x = "Rank of omitted species", y = "Inside / outside ratio") +
     paper_theme() +
@@ -200,11 +205,21 @@ omission_plot <- function(rule, left, colour) {
 #' @param regional Use the narrower linear scale for the latitude omissions.
 #' @param colour Colour of the observed ratios.
 #' @return The points, tick labels and reference lines.
+group_ratios <- c(omitted$high_exposure_inside_to_outside_ratio, alone$high_exposure_inside_to_outside_ratio)
 ratio_axis <- function(x, y, left, right, regional, colour) {
-  ticks <- if (regional) seq(1.4, 1.9, 0.1) else c(0.5, 1, 2, 4)
-  limits <- if (regional) c(1.35, 1.95) else log2(c(0.45, 4.7))
+  observed <- c(reference, if (regional) x else group_ratios)
+  observed <- observed[is.finite(observed)]
+  logarithmic <- !regional && all(observed > 0)
+  if (logarithmic) {
+    powers <- range(c(-1, 2, floor(log2(observed)), ceiling(log2(observed))))
+    ticks <- 2^seq(powers[1], powers[2], by = max(1, ceiling(diff(powers) / 6)))
+    limits <- powers + c(-0.15, 0.15)
+  } else {
+    ticks <- pretty(range(c(1, observed)), 5)
+    limits <- range(ticks) + c(-0.05, 0.05) * diff(range(ticks))
+  }
   position <- function(value) {
-    if (!regional) value <- log2(value)
+    if (logarithmic) value <- log2(value)
     left + (value - limits[1]) / diff(limits) * (right - left)
   }
   keep <- is.finite(x)
@@ -218,7 +233,7 @@ ratio_axis <- function(x, y, left, right, regional, colour) {
                        gp = grid::gpar(col = ifelse(ticks == 1, "grey45", guide), lwd = 0.8)),
     grid::segmentsGrob(mm(position(reference)), top, mm(position(reference)), bottom,
                        gp = grid::gpar(col = "grey35", lty = "dashed", lwd = 1)),
-    grid::circleGrob(mm(position(x[keep])), mm(height - y[keep]), r = mm(1.28),
+    if (any(keep)) grid::circleGrob(mm(position(x[keep])), mm(height - y[keep]), r = mm(1.28),
                      gp = grid::gpar(col = "white", fill = colour, lwd = 0.65)),
     figure_text(as.character(ticks), position(ticks), max(y) + 6, just = "centre")
   )
@@ -243,7 +258,7 @@ group_panel <- function(x, letter, top) {
     ratio_axis(ratio, y, 37, 141, FALSE, colour),
     if (!fixed) grid::grobTree(
       figure_text("Threshold", 154, top, face = "bold", just = "centre"),
-      figure_text(paste0("≥", x$minimum_high_exposure_species), 154, y, 8.5, just = "centre")
+      figure_text(ifelse(is.na(x$minimum_high_exposure_species), "—", paste0("≥", x$minimum_high_exposure_species)), 154, y, 8.5, just = "centre")
     ),
     figure_text(ifelse(is.na(ratio), "—", sprintf("%.2f", ratio)), 173, y, 8.5, just = "centre")
   )
@@ -257,14 +272,15 @@ y <- 158 + 6 * (0:5)
 regional <- grid::grobTree(
   figure_text("D", 2, 151, 11, "bold"),
   figure_text("Omitted band", 9, 151, face = "bold"),
-  figure_text("Fixed ≥24 species", 77, 151, face = "bold", colour = fixed_colour, just = "centre"),
+  figure_text(paste0("Fixed ≥", cutoff, " species"), 77, 151, face = "bold", colour = fixed_colour, just = "centre"),
   figure_text(c("Inside (%)", "Outside (%)", "Ratio"), c(130, 153, 173), 151,
               face = "bold", just = "centre"),
   figure_text(band_labels[bands], 3, y, 8.5),
   ratio_axis(regions$high_exposure_inside_to_outside_ratio, y, 37, 117, TRUE, fixed_colour),
   figure_text(sprintf("%.2f", regions$inside_ocean_area_high_exposure_pct), 130, y, 8.5, just = "centre"),
   figure_text(sprintf("%.2f", regions$outside_ocean_area_high_exposure_pct), 153, y, 8.5, just = "centre"),
-  figure_text(sprintf("%.2f", regions$high_exposure_inside_to_outside_ratio), 173, y, 8.5, just = "centre")
+  figure_text(ifelse(is.na(regions$high_exposure_inside_to_outside_ratio), "—",
+                     sprintf("%.2f", regions$high_exposure_inside_to_outside_ratio)), 173, y, 8.5, just = "centre")
 )
 
 grDevices::pdf(NULL)
@@ -288,15 +304,15 @@ hashes <- vapply(files, digest::digest, character(1), algo = "sha256", file = TR
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference run: fronts-sensitivity-ac74ae7. Combined persistent fronts.",
+  paste0("Reference run: ", run_id, ". Combined persistent fronts."),
   "Ratio: percentage of ocean area with high exposure inside divided by that outside.",
   "A: 106 omissions ranked independently for each rule. Ranges describe sensitivity.",
-  "B: omit one taxonomic group at the fixed threshold. Logarithmic ratio axis.",
-  "C: each group alone at its own upper quartile. Logarithmic ratio axis.",
+  "B: omit one taxonomic group at the fixed threshold. Shared ratio axis.",
+  "C: each group alone at its own upper quartile. Shared ratio axis.",
   "Seabirds use BirdLife International (IUCN Red List). All other groups use AquaX.",
   "D: six omitted latitude bands, fixed threshold only. Linear ratio axis.",
-  "Fixed: at least 24 species. Cohort: first count above the positive-cell 75th percentile.",
-  "Blank ratios indicate zero qualifying area on both sides. Step 13 provides no maximum.",
+  paste("Fixed minimum:", cutoff, "species. Cohort: first count above the positive-cell 75th percentile."),
+  "Blank ratios indicate a missing cutoff or zero qualifying area outside. Step 13 provides no maximum.",
   paste("Export: 180 x", height, "mm, Cairo PDF and 300 dpi PNG."),
   "", trimws(capture.output(sessionInfo()), which = "right")
 ), file.path(outdir, "settings.txt"))

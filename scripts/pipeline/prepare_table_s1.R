@@ -34,7 +34,7 @@ if (!nzchar(outdir) || file.exists(outdir)) stop("Choose a new output directory:
 
 paths <- if (length(args) == 2L) paper_inputs(TRUE, args[2]) else paper_inputs(TRUE)
 sources <- read.csv(paths[["sources"]])
-manifest_path <- "outputs/provenance/fronts-analysis-106-f0cd107/exposure/species_manifest.csv"
+manifest_path <- unname(analysis_inputs("manifest"))
 verify_recorded_files(manifest_path, sources$sha256[sources$input == "manifest"])
 labels <- read.csv(paths[["labels"]], colClasses = "character", na.strings = "")
 manifest <- read.csv(manifest_path, colClasses = "character")
@@ -64,7 +64,7 @@ stopifnot(nrow(mapped) == 106, all(mapped$inclusion == "Included"),
 qc <- qc[match(mapped$scientific_name, qc$scientific_name), ]
 for (field in fields) stopifnot(identical(mapped[[field]], qc[[field]]))
 positive <- as.numeric(qc$positive_cells) > 0
-stopifnot(sum(positive) == 102,
+stopifnot(!anyNA(positive),
           identical(mapped$effort_status == "Positive recorded effort", positive),
           identical(mapped$effort_status == "Zero recorded effort", !positive))
 
@@ -235,7 +235,7 @@ files[1:3] <- basename(files[1:3])
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference run: fronts-analysis-106-f0cd107, species manifest and Step 06 checks.",
+  paste0("Reference run: ", run_id, ", species manifest and Step 06 checks."),
   paste("Workbook:", sources$file[sources$input == "workbook"]),
   paste("Workbook SHA-256:", sources$sha256[sources$input == "workbook"]),
   "GFW v20261019, 2016-01-01 to 2025-12-31. Effort precedes the ocean mask.",

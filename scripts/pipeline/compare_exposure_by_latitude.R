@@ -31,20 +31,10 @@ if (length(args) != 1L) stop("Supply a new output directory.")
 outdir <- sub("/+$", "", args[1])
 if (!nzchar(outdir) || file.exists(outdir)) stop("Choose a new output directory: ", outdir)
 
-run <- "fronts-analysis-106-f0cd107"
-checks <- read.table(file.path("outputs/provenance", run, "SHA256SUMS"),
-                     col.names = c("sha256", "path"), colClasses = "character")
-paths <- file.path("outputs/tables/main", c(
-  "area_stats_inside_outside_by_lat_band.csv",
-  "inside_outside_exposure_ratio_summary.csv",
-  "high_exposure_inside_outside_by_lat_band.csv"
-))
-hashes <- vapply(paths, digest::digest, character(1), algo = "sha256", file = TRUE,
-                 serialize = FALSE, USE.NAMES = FALSE)
-if (!identical(hashes, checks$sha256[match(paths, checks$path)])) {
-  stop("The input tables differ from the recorded results for ", run)
-}
-
+source("R/recorded_inputs.R", local = TRUE)
+run <- run_id
+paths <- unname(analysis_inputs(c("area", "ratios", "high")))
+hashes <- file_hashes(paths)
 area <- read.csv(paths[1])
 ratios <- read.csv(paths[2])
 high <- read.csv(paths[3])
@@ -70,7 +60,7 @@ ratios <- order_comparisons(ratios)
 rebuilt <- order_comparisons(roadmap_exposure_ratios(area))
 stopifnot(
   isTRUE(all.equal(rebuilt, ratios)),
-  all(high$upper_quartile_cutoff == 23), all(high$minimum_high_exposure_species == 24),
+  high_minimum(high) > 1,
   all(high$inside_ocean_area_km2 > 0), all(high$outside_ocean_area_km2 > 0),
   isTRUE(all.equal(high$inside_ocean_area_km2, ratios$inside_ocean_area_km2)),
   isTRUE(all.equal(high$outside_ocean_area_km2, ratios$outside_ocean_area_km2))
@@ -183,7 +173,8 @@ overlap <- do.call(rbind, lapply(bands, function(band) {
   empty <- cells == 0
   stopifnot(all(cells >= 0), all(abs(km2[empty]) < 1e-6), all(abs(high_km2[empty]) < 1e-6))
   km2[empty] <- high_km2[empty] <- 0
-  stopifnot(all(km2[!empty] > 0), all(high_km2 >= 0), all(high_km2 <= km2))
+  stopifnot(all(km2[!empty] > 0), all(high_km2 >= -1e-6), all(high_km2 <= km2 + 1e-6))
+  high_km2[] <- pmin(km2, pmax(0, high_km2))
   inside_high <- x$inside_high_exposure_area_km2[combined]
   data.frame(
     latitude_band = band, front_zone = names(km2), ocean_cells = unname(cells),
@@ -207,5 +198,6 @@ if (!dir.create(outdir, recursive = TRUE)) stop("Could not create ", outdir)
 for (name in names(products)) {
   write.csv(products[[name]], file.path(outdir, paste0(name, ".csv")), row.names = FALSE)
 }
+seal_stage(outdir)
 print(standardized[standardized$metric == "high_exposure_pct", ], row.names = FALSE)
 message("Wrote latitude and front comparisons to ", outdir)

@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 
 # --- 1) Compare every field to its source by scientific name -----------------
@@ -79,12 +80,13 @@ stopifnot(system2(rscript, command) == 0)
 files <- c("table_s1.csv", "input_files.csv", "table_s1.pdf", "settings.txt")
 hashes <- vapply(file.path(work, files), digest::digest, character(1), file = TRUE,
                  algo = "sha256", serialize = FALSE, USE.NAMES = FALSE)
-verify_recorded_files(file.path(saved, files[1:2]), hashes[1:2])
+check_regeneration(saved, work)
+verify_recorded_files(file.path(saved, files[1]), hashes[1])
 inputs <- read.csv(file.path(saved, "input_files.csv"))
 prep <- paths[c("labels", "gears", "sources")]
 stopifnot(nrow(inputs) == 8, identical(inputs$path[1:3], basename(prep)))
 inputs$path[1:3] <- prep
-verify_recorded_files(inputs$path, inputs$sha256)
+verify_publication(inputs$path, inputs$sha256)
 stopifnot(system2(rscript, command, stdout = FALSE, stderr = FALSE) != 0)
 verify_recorded_files(file.path(work, files), hashes)
 message("PASS  Reproduced CSV, source checksums and overwrite protection")

@@ -25,7 +25,7 @@
 root <- getwd()
 work <- tempfile("roadmap-thresholds-")
 stopifnot(dir.create(work), dir.create(file.path(work, "R")))
-helpers <- c("roadmap_analysis.R", "exposure_grid.R", "exposure_thresholds.R")
+helpers <- c("recorded_inputs.R", "roadmap_analysis.R", "exposure_grid.R", "exposure_thresholds.R")
 stopifnot(all(file.copy(file.path("R", helpers), file.path(work, "R"))))
 setwd(work)
 source("R/roadmap_analysis.R")

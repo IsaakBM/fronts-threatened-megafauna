@@ -74,19 +74,16 @@ for (zone in c("inside", "outside")) {
                       high[[paste0(zone, "_ocean_area_high_exposure_pct")]]))
 }
 
-# Keep a measured zero on each side in the polar bands. The ratio
-# and the share of high-exposure area inside fronts are undefined.
-polar <- startsWith(regions$latitude_band, "polar")
-stopifnot(all(high$upper_quartile_cutoff == 23), all(high$minimum_high_exposure_species == 24),
+minimum <- high_minimum(high)
+stopifnot(
           identical(regions$minimum_high_exposure_species, high$minimum_high_exposure_species),
           identical(regions$any_exposure_ratio, ratios$exposed_ocean_area_inside_to_outside_ratio),
           identical(regions$mean_exposed_species_ratio, ratios$mean_exposed_species_inside_to_outside_ratio),
           identical(regions$high_exposure_ratio, high$high_exposure_inside_to_outside_ratio),
-          all(regions$inside_high_exposure_pct[polar] == 0),
-          all(regions$outside_high_exposure_pct[polar] == 0),
-          identical(is.na(regions$high_exposure_ratio), polar),
-          identical(is.na(regions$share_of_high_exposure_area_inside_fronts_pct), polar))
-message("PASS  All 30 comparisons, both ocean-area records and nine undefined polar ratios")
+          identical(is.na(regions$high_exposure_ratio), regions$outside_high_exposure_pct == 0),
+          identical(is.na(regions$share_of_high_exposure_area_inside_fronts_pct),
+                    regions$inside_high_exposure_pct + regions$outside_high_exposure_pct == 0))
+message("PASS  All 30 comparisons, both ocean-area records and undefined ratios")
 
 # --- 3) Keep the original numerators, denominators and contrasts together ----
 
@@ -154,7 +151,7 @@ comparison_page <- function(areas = FALSE) {
     page <- "Ocean areas     2 / 2"
     subtitle <- paste("Areas are rounded to the nearest square kilometre.",
                       "The ratio compares total ocean area inside fronts with total ocean area outside.")
-    headings <- c("Total ocean area (km²)", "Any exposure (≥1 species, km²)", "High exposure (≥24 species, km²)")
+    headings <- c("Total ocean area (km²)", "Any exposure (≥1 species, km²)", sprintf("High exposure (≥%d species, km²)", minimum))
     columns <- c("inside_ocean_area_km2", "outside_ocean_area_km2", "ocean_area_ratio",
                  "inside_any_exposure_area_km2", "outside_any_exposure_area_km2",
                  "inside_high_exposure_area_km2", "outside_high_exposure_area_km2")
@@ -164,7 +161,7 @@ comparison_page <- function(areas = FALSE) {
     page <- "Exposure and richness     1 / 2"
     subtitle <- paste("Each percentage and area-weighted mean uses all ocean area in its zone,",
                       "including cells with zero exposed species. Ratios divide the inside value by the outside value.")
-    headings <- c("Any exposure (≥1 species)", "Mean number of exposed species", "High exposure (≥24 species)")
+    headings <- c("Any exposure (≥1 species)", "Mean number of exposed species", sprintf("High exposure (≥%d species)", minimum))
     columns <- c("inside_any_exposure_pct", "outside_any_exposure_pct", "any_exposure_ratio",
                  "inside_mean_exposed_species", "outside_mean_exposed_species", "mean_exposed_species_ratio",
                  "inside_high_exposure_pct", "outside_high_exposure_pct", "high_exposure_ratio")
@@ -220,9 +217,9 @@ comparison_page <- function(areas = FALSE) {
   table_text(paste("Tropical, temperate and polar bands combine both hemispheres, with boundaries at 23.5° and 60°.",
                    "The six rows below the rule separate north and south."), 10, 193.5, 8)
   note <- if (areas) {
-    "Areas with ≥1 exposed species include those with ≥24. Do not add the two areas together."
+    sprintf("Areas with ≥1 exposed species include those with ≥%d. Do not add the two areas together.", minimum)
   } else {
-    "A dash marks an undefined ratio where both high-exposure percentages are zero. Ratios use the original values before rounding."
+    "A dash marks an undefined ratio where the outside percentage is zero. Ratios use the original values before rounding."
   }
   table_text(note, 10, 198, 8)
 }
@@ -250,14 +247,14 @@ hashes <- vapply(files, digest::digest, character(1), algo = "sha256", file = TR
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference run: fronts-analysis-106-f0cd107 and the saved latitude comparisons.",
+  paste0("Reference run: ", run_id, " and the saved latitude comparisons."),
   "Order: combined, velocity and thermal fronts, each with ten latitude comparisons.",
-  "Any exposure: at least one exposed species. High exposure: at least 24.",
+  sprintf("Any exposure: at least one exposed species. High exposure: at least %d.", minimum),
   "All ocean area in each zone enters the denominator, including cells with zero exposure.",
   "Ocean-area ratio: Step 07 inside area divided by outside area in the same row.",
   "Exposure ratios: saved percentages or means compared inside and outside each front definition.",
   "The two high-exposure denominator columns retain the separately accumulated ocean areas.",
-  "Blank polar contrasts and shares indicate an undefined result. Zero areas remain zero.",
+  "Blank contrasts and shares indicate an undefined result. Zero areas remain zero.",
   "Export: two landscape A4 pages, Cairo PDF. Areas in whole km², other measures to two decimals.",
   "", trimws(capture.output(sessionInfo()), which = "right")
 ), file.path(outdir, "settings.txt"))

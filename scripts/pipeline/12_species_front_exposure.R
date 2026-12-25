@@ -34,11 +34,8 @@ args <- roadmap_args(c("OUTPUT_DIR", "FRONT_OUTPUT_DIR", "EXPOSURE_OUTPUT_DIR",
                        "SPECIES_OVERLAP_DIR", "SENSITIVITY_INPUT_DIR"))
 outdir <- args[[1]]
 tables <- supplement_inputs(species = TRUE)
-handoff <- "config/sensitivity-inputs.sha256"
-prepared <- read.table(handoff, col.names = c("sha256", "file"), colClasses = "character")
-metadata <- file.path(args[[5]], "sensitivity_species.csv")
-verify_recorded_files(metadata, prepared$sha256[prepared$file == basename(metadata)])
-
+handoff <- if (active_run) file.path(args[[5]], "SHA256SUMS") else "config/sensitivity-inputs.sha256"
+metadata <- sensitivity_inputs(args[[5]], "sensitivity_species.csv")
 species <- read.csv(metadata, colClasses = "character")
 qc <- read.csv(tables[["qc"]], colClasses = "character")
 inventory <- read.csv(tables[["maps"]], colClasses = "character")
@@ -108,7 +105,7 @@ message("PASS  Both species-area totals for each front definition")
 write.csv(pairs, file.path(outdir, "species_front_exposure.csv"), row.names = FALSE, na = "")
 write.csv(groups, file.path(outdir, "species_front_groups.csv"), row.names = FALSE, na = "")
 roadmap_record(outdir, c(
-  "Reference run: fronts-analysis-106-f0cd107",
+  paste("Reference run:", run_id),
   "Denominator: mapped ocean range of each species within each front zone.",
   "Numerator: range area with positive cumulative recorded hours from assigned gears.",
   "Differences: inside minus outside in percentage points. Ratios: inside divided by outside.",

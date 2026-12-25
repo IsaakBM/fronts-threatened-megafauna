@@ -169,7 +169,7 @@ sensitivity_quartile <- function(frequency) {
 #' @param zones Zone definitions from sensitivity_zones().
 #' @param cutoff Original global positive-cell upper quartile from Step 07.
 #' @return Paired exposure estimates and changes from the full cohort.
-sensitivity_summary <- function(totals, labels, zones, cutoff) {
+sensitivity_summary <- function(totals, labels, zones, cutoff, historical = FALSE) {
   width <- dim(totals)[1] / 24L
   counts <- seq_len(width) - 1L
   results <- lapply(seq_len(nrow(labels)), function(i) {
@@ -191,9 +191,10 @@ sensitivity_summary <- function(totals, labels, zones, cutoff) {
     summary$area_weighted_mean_exposed_species <- colSums(area * counts) / denominator
     ratios <- roadmap_exposure_ratios(summary)
 
-    # A small group can never reach 24 species. Retain that result and
+    # A small group may never reach the fixed threshold. Retain that result and
     # report its own upper class separately, using the same strict cutoff.
     limits <- c(fixed = cutoff, cohort = quartile)
+    if (historical) limits["historical_24"] <- 23
     do.call(rbind, lapply(names(limits), function(rule) {
       limit <- limits[[rule]]
       summary$high_exposure_area_km2 <- if (is.na(limit)) {

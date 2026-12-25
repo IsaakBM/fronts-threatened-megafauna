@@ -34,16 +34,17 @@ if (length(args) != 2L) stop("Supply a new output directory and the Step 03 dire
 outdir <- sub("/+$", "", args[1])
 if (!nzchar(outdir) || file.exists(outdir)) stop("Choose a new output directory: ", outdir)
 
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
-inventory <- file.path(records, "figure/input_files.csv")
-checks <- read.table(file.path(records, "SHA256SUMS"), colClasses = "character")
-verify_recorded_files(inventory, checks$V1[checks$V2 == inventory])
+inventory <- unname(analysis_inputs("figure"))
 inputs <- read.csv(inventory)
 spatial <- file.path(args[2], c("front_masks.tif", "land.rds"))
 verify_recorded_files(spatial, inputs$sha256[match(basename(spatial), basename(inputs$path))])
-overlap <- "outputs/tables/robustness/front_overlap_by_latitude.csv"
-checks <- read.table("config/latitude-inputs.sha256", colClasses = "character")
-verify_recorded_files(overlap, checks$V1[checks$V2 == overlap])
+if (active_run) {
+  overlap <- verify_stage(file.path(run_dir, "robustness/front_overlap_by_latitude.csv"))
+} else {
+  overlap <- "outputs/tables/robustness/front_overlap_by_latitude.csv"
+  checks <- read.table("config/latitude-inputs.sha256", colClasses = "character")
+  verify_recorded_files(overlap, checks$V1[checks$V2 == overlap])
+}
 message("PASS  Figure 1 masks and coastline and the saved front area table")
 
 # --- 2) Check the four classes on the native 0.05-degree grid -----------------
@@ -158,7 +159,7 @@ write.csv(data.frame(path = files, sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
   "Reference masks: fronts-analysis-pilot-acfe337, as used by Figure 1.",
-  "Ocean areas: native 0.05-degree grid from fronts-analysis-106-f0cd107.",
+  paste0("Ocean areas: native 0.05-degree grid from ", run_id, "."),
   "A and B include shared cells. Panel C counts each ocean cell once.",
   "Display: 10 km Robinson grid, nearest neighbour, centred on 0 degrees.",
   "Export: 180 x 152 mm, Cairo PDF and 300 dpi PNG.",

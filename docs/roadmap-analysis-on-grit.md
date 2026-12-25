@@ -4,22 +4,35 @@ Run the launchers from the analysis checkout. Each launcher previews its inputs,
 
 ## Run paths
 
-The [completed full run](full_paper_data_handoff.md) used the front and
-ocean masks from the three-species pilot. For a new run using the same
-inputs, set the paths below and preview Steps 06, 07 and 09. Choose an
-unused run name if you repeat a revision. The preview prints the command
-before the submission checks for a clean checkout and a new destination.
+For the AquaX correction, reuse the [recorded front masks](full_paper_data_handoff.md)
+and the original GFW rasters. Skip Steps 02 and 03. Use one fresh directory
+outside both repositories. Keep the same exported variables in every shell.
+The launchers below preview jobs. Direct R commands perform the indicated
+work and require the preceding outputs on a compute node.
 
 ```bash
+analysis="$PWD"
+prep=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 run_dir="$run_root/fronts-analysis-106-$(git rev-parse --short HEAD)"
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
-overlap_dir=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep/outputs/species_gfw_overlap
+overlap_dir="$run_dir/overlap"
+export ROADMAP_RUN_DIR="$run_dir" ROADMAP_AQUAX_RANGE_RULE=positive
+(cd "$prep" && DRY_RUN=1 bash scripts/runners/run_species_gfw_overlap.sh --aquax-parquet-all)
 ```
 
-Steps 02 and 03 describe separate rebuilds. If you prepare new masks in
-Step 03, set `front_dir="$run_dir/fronts"` for Steps 07 and 09. Keep the
-same mask directory for both stages.
+After the full batch, verify all species against the native ranges and
+assigned gears, then rebuild the atlas from those same maps.
+
+```bash
+(cd "$prep" && Rscript --vanilla scripts/pipeline/check_species_gfw_overlap.R \
+  "$overlap_dir" "$run_dir/review" --all)
+(cd "$prep" && DRY_RUN=1 bash scripts/runners/run_species_gfw_atlas.sh --all)
+```
+
+With `ROADMAP_RUN_DIR` unset, the downstream readers use the archived
+input inventories. A selected run requires its own stage checksums.
+Keep the original maps and publication files available until comparison.
 
 ## Step 02. Velocity persistence
 
@@ -50,11 +63,10 @@ DRY_RUN=1 bash scripts/runners/run_06_count_species_exposure.sh \
   "$run_dir/exposure" "$overlap_dir" --all
 ```
 
-Use `--all` for the 106 completed maps. The runner defaults to `--pilot`
-if the option is omitted. For the pilot, select a separate destination
-and use the same full species directory. The controls are Fiji Petrel,
-Craveri’s Murrelet and Longhead Eagle Ray. The two-species pilots in
-data-prep serve a different purpose.
+Step 06 defaults to all 106 completed maps. It checks the range rule,
+identities, gears and pending species against the original manifest.
+The original untagged input is accepted only outside the corrected run
+with its recorded SHA-256 and `ROADMAP_AQUAX_RANGE_RULE=nonmissing`.
 
 The stage reports positive, zero-effort in-range, and outside-range cells by species. The selected cohort uses GFW `v20261019` for January 2016–December 2025. The run records the species manifest and raster checksums and the input checkout revision when available.
 
@@ -103,12 +115,58 @@ separate output directory. This writes `figure_1_cropped.png` with a view
 from 60°S to 75°N. The cutoff and legend classes still use the global grid,
 and the area tables use the full ocean domain.
 
-## Manuscript copies in the checkout
+## Steps 10–13 and publication files
 
-The [run records and subsequent local calculations](reproducibility_notes.md) are organized under
-[`outputs/`](../outputs/README.md) by product type. GRIT commands still target
-a fresh run directory in shared storage. Use the main figure and table folders
-for the full paper and `outputs/brief_report/` for historical comparisons.
+After Steps 06 and 07, regenerate the workbook handoffs and latitude
+summaries. Publication metadata also requires the full native review.
+
+```bash
+(cd "$prep" && Rscript --vanilla scripts/pipeline/prepare_sensitivity_species.R \
+  "$run_dir/sensitivity_inputs" "$analysis")
+(cd "$prep" && Rscript --vanilla scripts/pipeline/prepare_publication_inputs.R \
+  "$run_dir/publication_inputs" "$analysis")
+Rscript --vanilla scripts/pipeline/compare_exposure_by_latitude.R "$run_dir/robustness"
+```
+
+Steps 10, 11 and 12 can run independently. Wait for Step 10 before Step 13.
+
+```bash
+DRY_RUN=1 bash scripts/runners/run_10_exposure_thresholds.sh \
+  "$run_dir/thresholds" "$front_dir" "$run_dir/exposure"
+DRY_RUN=1 bash scripts/runners/run_11_species_sensitivity.sh \
+  "$run_dir/species-sensitivity" "$front_dir" "$run_dir/exposure" "$overlap_dir" "$run_dir/sensitivity_inputs"
+DRY_RUN=1 bash scripts/runners/run_12_species_front_exposure.sh \
+  "$run_dir/species-fronts" "$front_dir" "$run_dir/exposure" "$overlap_dir" "$run_dir/sensitivity_inputs"
+DRY_RUN=1 bash scripts/runners/run_13_table_s3_sensitivity.sh "$run_dir/table-s3" "$run_dir/thresholds"
+```
+
+After all stages finish, compare the original and corrected maps on the
+native grid. Tables report corrected minus original. The loss raster counts
+removed positive records. Step 11 uses the new full-cohort cutoff for fixed
+comparisons and retains ≥24 separately for comparisons with the original.
+The threshold curves also compare identical minima across both runs.
+
+```bash
+Rscript --vanilla scripts/pipeline/compare_range_rules.R \
+  "$prep/outputs/species_gfw_overlap" "$run_dir/comparison"
+```
+
+Generate the remaining products from this run, retaining the existing
+file names. Inspect the comparison before replacing the corresponding
+publication files and their inventories in place. The archived Brief
+Report is independent of this update.
+
+```bash
+Rscript --vanilla scripts/pipeline/plot_figure_s1.R "$run_dir/figure_s1" "$front_dir"
+Rscript --vanilla scripts/pipeline/plot_figure_s3.R "$run_dir/figure_s3" "$overlap_dir" "$front_dir"
+for id in 2 s2 s4 s5; do
+  Rscript --vanilla "scripts/pipeline/plot_figure_$id.R" "$run_dir/figure_$id"
+done
+for id in s1 s2 s3; do
+  Rscript --vanilla "scripts/pipeline/prepare_table_$id.R" "$run_dir/table_$id"
+done
+Rscript --vanilla scripts/pipeline/prepare_table_s3_groups.R "$run_dir/table_s3_groups.csv"
+```
 
 ## Runtime and records
 

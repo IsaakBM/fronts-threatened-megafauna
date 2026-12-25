@@ -33,30 +33,11 @@ outdir <- args[[1]]
 rasters <- c(file.path(args[[2]], "front_masks.tif"),
              file.path(args[[3]], "species_exposure.tif"))
 
-run <- "fronts-analysis-106-f0cd107"
-records <- file.path("outputs/provenance", run)
-checks <- read.table(file.path(records, "SHA256SUMS"), colClasses = "character",
-                     col.names = c("sha256", "path"))
-tables <- c(file.path(records, "tables/input_files.csv"),
-            "outputs/tables/main/area_stats_inside_outside_by_lat_band.csv",
-            "outputs/tables/main/high_exposure_inside_outside_by_lat_band.csv")
-
-#' Check input contents before reading the grid or writing any results
-#' @param paths Files in this checkout or the selected run directories.
-#' @param expected SHA-256 checksums in the same order.
-#' @return Invisibly return TRUE if all files match.
-check_inputs <- function(paths, expected) {
-  for (i in seq_along(paths)) {
-    if (!file.exists(paths[i])) stop("Missing input: ", paths[i])
-    hash <- digest::digest(paths[i], algo = "sha256", file = TRUE, serialize = FALSE)
-    if (is.na(expected[i]) || hash != expected[i]) stop("Checksum differs for ", paths[i])
-  }
-  invisible(TRUE)
-}
-
-check_inputs(tables, checks$sha256[match(tables, checks$path)])
+source("R/recorded_inputs.R", local = TRUE)
+run <- run_id
+tables <- analysis_inputs(c("rasters", "area", "high"))
 inventory <- read.csv(tables[1])
-check_inputs(rasters, inventory$sha256[match(basename(rasters), basename(inventory$path))])
+verify_recorded_files(rasters, inventory$sha256[match(basename(rasters), basename(inventory$path))])
 
 # --- 2) Count cells and sum their area at every exposure level ----------------
 

@@ -39,7 +39,7 @@ high <- read.csv(paths[["high"]])
 upper <- thresholds[thresholds$figure_1_upper_class, ]
 cutoff <- unique(high$minimum_high_exposure_species)
 key <- paste(high$front_definition, high$latitude_band)
-stopifnot(length(key) == 30, !anyDuplicated(key), identical(cutoff, 24L),
+stopifnot(length(key) == 30, !anyDuplicated(key), identical(cutoff, high_minimum(high)),
           all(upper$minimum_exposed_species == cutoff),
           all(regions$minimum_high_exposure_species == cutoff))
 
@@ -64,16 +64,16 @@ for (x in list(upper, regions)) {
 
 global <- thresholds[thresholds$front_definition == "union" & thresholds$latitude_band == "global", ]
 global <- global[order(global$minimum_exposed_species), ]
-stopifnot(identical(global$minimum_exposed_species, 1:43))
+maximum <- max(global$minimum_exposed_species)
+stopifnot(identical(global$minimum_exposed_species, seq_len(maximum)))
+ticks <- seq_len(maximum)
+ticks <- ticks[ticks %% 5 == 0 & abs(ticks - cutoff) > 2 & maximum - ticks > 2]
 bands <- c("global", "tropics_north", "tropics_south", "temperate_north",
            "temperate_south", "polar_north", "polar_south")
 keys <- paste(regions$front_definition, regions$latitude_band)
 latitude <- regions[match(paste("union", bands), keys), ]
 fronts <- regions[match(paste(names(front_labels), "global"), keys), ]
-polar <- startsWith(latitude$latitude_band, "polar")
-stopifnot(all(latitude$inside_high_exposure_pct[polar] == 0),
-          all(latitude$outside_high_exposure_pct[polar] == 0),
-          identical(is.na(latitude$high_exposure_ratio), polar))
+stopifnot(identical(is.na(latitude$high_exposure_ratio), latitude$outside_high_exposure_pct == 0))
 
 # The combined global comparison appears in all three panels. Keep
 # its Step 10 row for A and its regional summary for B and C.
@@ -91,7 +91,7 @@ values <- rbind(values, data.frame(
   inside_to_outside_ratio = selected$high_exposure_ratio
 ))
 
-# --- 3) Panel A. Follow the cumulative distribution across all 43 counts ------
+# --- 3) Panel A. Follow the cumulative distribution across all counts ------
 
 # Give each recorded minimum the same symbols. Pair the two percentages
 # at each count, as in panels B and C. The dotted line links the curves
@@ -119,7 +119,7 @@ a <- ggplot2::ggplot(curve, ggplot2::aes(count, pct, colour = zone, linetype = z
   ggplot2::scale_linetype_manual(values = zone_lines, labels = zone_labels) +
   ggplot2::scale_shape_manual(values = c(inside = zone_shapes[["inside"]], outside = 21),
                               labels = zone_labels) +
-  ggplot2::scale_x_continuous(breaks = c(1, 5, 10, 15, 20, cutoff, 30, 35, 40, 43),
+  ggplot2::scale_x_continuous(breaks = sort(unique(c(1, ticks, cutoff, maximum))),
                               expand = ggplot2::expansion(add = 0.5)) +
   ggplot2::scale_y_continuous(breaks = seq(0, 60, 10), limits = c(0, 60),
                               expand = ggplot2::expansion(mult = c(0.015, 0.02))) +
@@ -141,12 +141,13 @@ a <- ggplot2::ggplot(curve, ggplot2::aes(count, pct, colour = zone, linetype = z
 #' @param labels Latitude or front labels for those rows.
 #' @param regional Show the global and six hemispheric rows for panel B.
 #' @return A ggplot with the recorded ratios in a separate column.
+scale_max <- 15 * ceiling(max(30, selected$inside_high_exposure_pct, selected$outside_high_exposure_pct) / 15)
 high_exposure_panel <- function(x, labels, regional) {
   x$row <- if (regional) 7:1 else c(6.5, 4, 1.5)
   x$ratio <- ifelse(is.na(x$inside_to_outside_ratio), "—",
                     sprintf("%.2f×", x$inside_to_outside_ratio))
   ggplot2::ggplot(x, ggplot2::aes(y = row)) +
-    ggplot2::annotate("segment", x = seq(0, 30, 10), xend = seq(0, 30, 10),
+    ggplot2::annotate("segment", x = seq(0, scale_max, length.out = 4), xend = seq(0, scale_max, length.out = 4),
                       y = 0.35, yend = 7.55, colour = guide, linewidth = 0.25) +
     ggplot2::geom_segment(ggplot2::aes(x = outside_pct, xend = inside_pct, yend = row),
                           colour = "grey62", linewidth = 0.65) +
@@ -154,10 +155,10 @@ high_exposure_panel <- function(x, labels, regional) {
                         stroke = 0.8, fill = "white", colour = zone_colours[["outside"]]) +
     ggplot2::geom_point(ggplot2::aes(x = inside_pct), size = 2.3, shape = 21,
                         fill = zone_colours[["inside"]], colour = "white", stroke = 0.45) +
-    ggplot2::geom_text(ggplot2::aes(label = ratio), x = 36, size = 2.9, colour = ink) +
-    ggplot2::annotate("text", x = 36, y = 8, label = "Ratio", fontface = "bold",
+    ggplot2::geom_text(ggplot2::aes(label = ratio), x = 1.2 * scale_max, size = 2.9, colour = ink) +
+    ggplot2::annotate("text", x = 1.2 * scale_max, y = 8, label = "Ratio", fontface = "bold",
                       size = 2.9, colour = ink) +
-    ggplot2::scale_x_continuous(breaks = seq(0, 30, 10), limits = c(-1.5, 41),
+    ggplot2::scale_x_continuous(breaks = seq(0, scale_max, length.out = 4), limits = scale_max * c(-0.05, 1.37),
                                 expand = c(0, 0)) +
     ggplot2::scale_y_continuous(breaks = x$row, labels = labels, limits = c(0.35, 8.4),
                                 expand = c(0, 0)) +
@@ -214,8 +215,8 @@ hashes <- vapply(files, digest::digest, character(1), algo = "sha256", file = TR
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference runs: fronts-analysis-106-f0cd107 and fronts-sensitivity-ac74ae7.",
-  "A: paired cumulative percentages at all 43 global minima for combined fronts.",
+  paste0("Reference run: ", run_id, "."),
+  "A: paired cumulative percentages at all observed global minima for combined fronts.",
   "B: combined fronts, global ocean and six hemispheric bands.",
   "C: global ocean, combined, velocity and thermal fronts.",
   paste("Figure 1 reference in A and minimum in B and C:", cutoff, "exposed species."),

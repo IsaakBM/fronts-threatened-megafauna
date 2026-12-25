@@ -41,7 +41,7 @@ standard <- read.csv(paths[["standardization"]])
 regions <- read.csv(paths[["regional_omissions"]])
 
 # Figure S4 compares membership for combined fronts globally. Keep both
-# rules for every selection, including groups that cannot reach 24.
+# rules for every selection, including groups below the fixed minimum.
 global_cohort <- function(path) {
   x <- read.csv(path)
   x[x$front_definition == "union" & x$latitude_band == "global", ]
@@ -54,14 +54,18 @@ fronts <- names(front_labels)
 bands <- names(band_labels)
 schemes <- c("observed", "three_bands", "six_bands")
 metrics <- c("high_exposure_pct", "any_exposure_pct", "mean_exposed_species")
-minimum <- unique(full$minimum_high_exposure_species)
-stopifnot(identical(minimum, 24L), nrow(thresholds) == 129,
+minimum <- high_minimum(full)
+maximum <- max(thresholds$minimum_exposed_species)
+weighted_minimum <- high_minimum(weighted)
+stopifnot(nrow(thresholds) == length(fronts) * maximum,
+          setequal(thresholds$minimum_exposed_species, seq_len(maximum)),
+          all(full$maximum_exposed_species == maximum),
           all(table(thresholds$front_definition, thresholds$minimum_exposed_species) == 1),
           all(thresholds$figure_1_upper_class == (thresholds$minimum_exposed_species == minimum)),
-          nrow(weighted) == 30, all(weighted$upper_quartile_cutoff == weighted$original_cutoff),
-          all(weighted$minimum_high_exposure_species == minimum),
-          all(is.na(weighted$ratio_change_from_original) == startsWith(weighted$latitude_band, "polar")),
-          all(abs(weighted$ratio_change_from_original) < 1e-8, na.rm = TRUE),
+          nrow(weighted) == 30, all(weighted$original_cutoff == unique(full$upper_quartile_cutoff)),
+          isTRUE(all.equal(weighted$ratio_change_from_original,
+                           weighted$high_exposure_inside_to_outside_ratio - weighted$original_ratio,
+                           tolerance = 1e-8, scale = 1)),
           nrow(standard) == 27, all(table(standard$front_definition, standard$scheme, standard$metric) == 1),
           setequal(weights$latitude_band, bands), nrow(weights) == 10,
           all(abs(tapply(weights$weight, weights$scheme, sum) - 1) < 1e-12),
@@ -127,8 +131,10 @@ values$ratio_change_from_original <- NA_real_
 index <- values$analysis == "weighted"
 values$original_ratio[index] <- weighted$original_ratio
 values$ratio_change_from_original[index] <- weighted$ratio_change_from_original
-stopifnot(nrow(values) == 446, !anyNA(values$inside), !anyNA(values$outside),
-          identical(is.na(values$inside_to_outside_ratio), values$outside == 0))
+undefined <- values$threshold_rule == "cohort" & is.na(values$minimum_exposed_species)
+stopifnot(nrow(values) == nrow(thresholds) + 30 + 27 + 18 + 2 + 212 + 28,
+          identical(is.na(values$inside), undefined), identical(is.na(values$outside), undefined),
+          identical(is.na(values$inside_to_outside_ratio), undefined | values$outside == 0))
 
 # --- 3) Pair both rules by selection and identify the single omissions --------
 
@@ -142,17 +148,15 @@ stopifnot(!anyDuplicated(key(fixed)), !anyDuplicated(key(cohort)), setequal(key(
 cohort <- cohort[match(key(fixed), key(cohort)), ]
 stopifnot(identical(fixed$n_species, cohort$n_species),
           identical(fixed$maximum_exposed_species, cohort$maximum_exposed_species),
-          all(fixed$minimum_exposed_species == minimum), all(is.finite(cohort$inside_to_outside_ratio)))
+          all(fixed$minimum_exposed_species == minimum))
 
-# The species giving the lowest ratio is the same under both rules.
-# Show each name once and keep all 106 paired omissions in the CSV.
+# Show each name once across both rules, keeping all omissions in the CSV.
 extremes <- function(x) {
   one <- x[x$analysis == "omissions", ]
   ratio <- one$inside_to_outside_ratio
   one$member[c(which.min(ratio), which.max(ratio))]
 }
 limits <- unique(c(extremes(fixed), extremes(cohort)))
-stopifnot(length(limits) == 3, extremes(fixed)[1] == extremes(cohort)[1])
 taxa <- c("Sharks & Rays" = "Sharks and rays", "Seabirds" = "Seabirds", "Pinnipeds" = "Pinnipeds",
           "Sea Turtles" = "Sea turtles", "Cetacean" = "Cetaceans")
 
@@ -252,16 +256,18 @@ geography_page <- function() {
     do.call(cbind, parts)
   }
 
-  counts <- (minimum - 1L):(minimum + 1L)
+  counts <- intersect((minimum - 1L):(minimum + 1L), seq_len(maximum))
   x <- values[values$analysis == "threshold" & values$minimum_exposed_species %in% counts, ]
   a <- by_front(x, x$minimum_exposed_species, counts)
   w <- area[area$latitude_band == "global", ]
   a <- rbind(a, by_front(w, w$latitude_band, "global"))
-  labels <- c("≥23 species", "≥24 species (Figure 1)", "≥25 species", "≥24 (area-weighted cutoff)")
+  labels <- sprintf("≥%d species", counts)
+  labels[counts == minimum] <- paste(labels[counts == minimum], "(Figure 1)")
+  labels <- c(labels, sprintf("≥%d (area-weighted cutoff)", weighted_minimum))
   top <- table_block(32.5, 6, "A    Global ocean area at or above each minimum (%)", labels,
-                     a, right, head(edges, -1), highlight = 2)
+                     a, right, head(edges, -1), highlight = match(minimum, counts))
 
-  headings <- c("B    Latitude standardization for ≥24 exposed species (% of ocean area)",
+  headings <- c(sprintf("B    Latitude standardization for ≥%d exposed species (%% of ocean area)", minimum),
                 "C    Latitude standardization for ≥1 exposed species (% of ocean area)",
                 "D    Latitude standardization for the mean number of exposed species per cell")
   labels <- c("Observed", "Three pooled bands", "Six hemispheric bands")
@@ -272,12 +278,13 @@ geography_page <- function() {
   }
 
   order <- bands[grepl("_(north|south)$", bands)]
-  top <- table_block(top, 6, "E    Area with ≥24 exposed species after omitting each latitude band (% of remaining ocean area)",
+  top <- table_block(top, 6, sprintf("E    Area with ≥%d exposed species after omitting each latitude band (%% of remaining ocean area)", minimum),
                      band_labels[order], by_front(omitted, omitted$member, order), right, head(edges, -1))
   # Print the common weights as proportions in the same order as the bands.
   shares <- sprintf("%.4f", weights$weight[match(bands, weights$latitude_band)])
   end_page(top, c(
-    "A   The global 75th percentile was 23 exposed species whether positive cells were weighted equally or by area. Counts tied at 23 stay below the upper class.",
+    sprintf("A   Global 75th percentile of positive counts by cell, %g species, and by area, %g species. Only counts strictly above each cutoff qualify.",
+            unique(full$upper_quartile_cutoff), unique(weighted$upper_quartile_cutoff)),
     paste("B–D   Standardization gives both zones the same latitude weights. Pooled tropical, temperate and polar weights were",
           paste0(paste(shares[2:4], collapse = ", "), ".")),
     paste("The six weights, in the order shown in E, were", paste0(paste(shares[5:10], collapse = ", "), ".")),
@@ -293,7 +300,7 @@ membership_page <- function() {
   start_page("Species membership     2 / 2",
              paste("Global comparisons for combined fronts. Each percentage gives the share of ocean area",
                    "in that zone meeting the minimum. Ratios divide inside by outside."),
-             c("Species counts", "Fixed minimum of 24 species", "Minimum based on the retained species"),
+             c("Species counts", sprintf("Fixed minimum of %d species", minimum), "Minimum based on the retained species"),
              edges, c("Retained", "Max. in cell", "Inside (%)", "Outside (%)", "Ratio", "Min.", "Inside (%)", "Outside (%)", "Ratio"),
              right)
 
@@ -304,11 +311,11 @@ membership_page <- function() {
   section <- function(top, title, comparison, members, labels, scientific = FALSE) {
     index <- match(paste(comparison, members), key(fixed))
     stopifnot(!anyNA(index))
-    table_block(top, 7, title, labels, paired[index, ], right, head(edges, -1),
+    table_block(top, if (length(limits) > 3) 6.5 else 7, title, labels, paired[index, ], right, head(edges, -1),
                 highlight = which(comparison == "full"), scientific = scientific)
   }
   top <- section(32.5, "F    Reference", "full", "All species", "All mapped species")
-  top <- section(top, "G    Single-species omissions giving the lowest or highest ratio under either rule",
+  if (length(limits)) top <- section(top, "G    Single-species omissions giving the lowest or highest ratio under either rule",
                  "leave_one_out", limits, limits, scientific = TRUE)
   top <- section(top, "H    Taxonomic group omitted", "omit_group", names(taxa), taxa)
   top <- section(top, "I     Taxonomic group analysed alone", "group_only", names(taxa), taxa)
@@ -316,7 +323,7 @@ membership_page <- function() {
                  c("BirdLife International (IUCN Red List)", "AquaX"))
   end_page(top, c(
     "Max. in cell is the largest number of exposed species in any one cell. Min. is the first integer above the global 75th percentile of positive cell counts for the retained species.",
-    "A dash marks an undefined ratio where both percentages are zero. Without sharks and rays, for example, no cell had more than 18 exposed species.",
+    "A dash marks an undefined value. Ratios require a positive outside percentage. A cohort cutoff requires at least one positive ocean cell.",
     "G   Each row omits one species. The CSV includes all 106 omissions under both rules. The lowest and highest ratios describe sensitivity to species membership.",
     "J   BirdLife supplied all seabird ranges and AquaX supplied all other ranges. These comparisons cannot separate the effects of range source and taxonomy."
   ))
@@ -342,8 +349,8 @@ hashes <- vapply(files, digest::digest, character(1), algo = "sha256", file = TR
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference runs: fronts-analysis-106-f0cd107, fronts-sensitivity-ac74ae7 and saved latitude comparisons.",
-  "Thresholds: 1 through 43 globally for each front definition. The upper class starts at 24.",
+  paste0("Reference run: ", run_id, " and saved latitude comparisons."),
+  paste("Thresholds: 1 through", maximum, "globally. Upper class starts at", minimum),
   "Area weighting: the 30 original Step 13 comparisons retain their recorded reference and change.",
   "Latitude: three metrics under observed, three-band and six-band schemes and six separate omissions.",
   "Membership: combined fronts globally, with fixed and cohort thresholds for every selection.",

@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 
 # --- 1) Render both formats and check that a second run leaves them alone -----
@@ -46,9 +47,10 @@ for (folder in c(work, saved)) {
             identical(readBin(png, "raw", 4), as.raw(c(137, 80, 78, 71))))
   inputs <- read.csv(file.path(folder, "input_files.csv"))
   stopifnot(nrow(inputs) == 8, !anyDuplicated(inputs$path))
-  verify_recorded_files(inputs$path, inputs$sha256)
+  verify_publication(inputs$path, inputs$sha256, archived = folder == saved)
 }
-verify_recorded_files(file.path(saved, files[3:4]), hashes[3:4])
+check_regeneration(saved, work)
+verify_recorded_files(file.path(saved, files[3]), hashes[3])
 message("PASS  Recorded and regenerated figure data, input hashes and overwrite protection")
 
 # --- 2) Match the reference and panels A to C by member and threshold --------

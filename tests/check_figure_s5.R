@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 
 # --- 1) Match every original column to the combined-front records ------------
@@ -101,7 +102,7 @@ for (folder in c(saved, work)) {
   inputs <- read.csv(file.path(folder, "input_files.csv"))
   stopifnot(nrow(inputs) == 7, !anyDuplicated(inputs$path), inputs$path[1] == "species_labels.csv")
   inputs$path[1] <- paths[["labels"]]
-  verify_recorded_files(inputs$path, inputs$sha256)
+  verify_publication(inputs$path, inputs$sha256, archived = folder == saved)
   pdf <- file.path(folder, "figure_s5.pdf")
   png <- file.path(folder, "figure_s5.png")
   stopifnot(identical(readBin(pdf, "raw", 4), charToRaw("%PDF")),
@@ -111,7 +112,8 @@ files <- c("figure_s5_data.csv", "group_summary.csv", "input_files.csv",
            "settings.txt", "figure_s5.pdf", "figure_s5.png")
 hashes <- vapply(file.path(work, files), digest::digest, character(1), file = TRUE,
                  algo = "sha256", serialize = FALSE, USE.NAMES = FALSE)
-verify_recorded_files(file.path(saved, files[1:3]), hashes[1:3])
+check_regeneration(saved, work)
+verify_recorded_files(file.path(saved, files[1:2]), hashes[1:2])
 stopifnot(system2(rscript, command, stdout = FALSE, stderr = FALSE) != 0)
 verify_recorded_files(file.path(work, files), hashes)
 message("PASS  Both formats, regenerated tables, input hashes and overwrite protection")

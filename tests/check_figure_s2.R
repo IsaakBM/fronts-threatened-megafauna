@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 
 # --- 1) Verify the saved records and both graphics formats -------------------
@@ -34,7 +35,7 @@ inputs <- read.csv(file.path(saved, "input_files.csv"))
 stopifnot(nrow(inputs) == 7, !anyDuplicated(inputs$path),
           identical(inputs$path[1:2], basename(paths[c("labels", "gears")])))
 inputs$path[1:2] <- paths[c("labels", "gears")]
-verify_recorded_files(inputs$path, inputs$sha256)
+verify_publication(inputs$path, inputs$sha256)
 pdf <- file.path(saved, "figure_s2.pdf")
 png <- file.path(saved, "figure_s2.png")
 stopifnot(identical(readBin(pdf, "raw", 4), charToRaw("%PDF")),
@@ -82,7 +83,8 @@ work <- tempfile("roadmap-figure-s2-")
 command <- c("--vanilla", script, shQuote(work), shQuote(dirname(paths[["gears"]])))
 rscript <- file.path(R.home("bin"), "Rscript")
 stopifnot(system2(rscript, command) == 0)
-files <- c("figure_s2_data.csv", "gear_frequency.csv", "input_files.csv")
+check_regeneration(saved, work)
+files <- c("figure_s2_data.csv", "gear_frequency.csv")
 hashes <- vapply(file.path(saved, files), digest::digest, character(1), file = TRUE,
                  algo = "sha256", serialize = FALSE, USE.NAMES = FALSE)
 verify_recorded_files(file.path(work, files), hashes)

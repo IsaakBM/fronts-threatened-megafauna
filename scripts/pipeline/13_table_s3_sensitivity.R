@@ -33,7 +33,7 @@ outdir <- args[[1]]
 regions_only <- args[[2]] == "--regions-only"
 tables <- supplement_inputs()
 high <- read.csv(tables[["high"]])
-stopifnot(all(high$upper_quartile_cutoff == 23), all(high$minimum_high_exposure_species == 24))
+minimum <- high_minimum(high)
 regional <- leave_one_region_out(high)
 stopifnot(nrow(regional) == 18)
 message("PASS  The six hemispheric bands recover the original global areas")
@@ -43,13 +43,17 @@ message("PASS  The six hemispheric bands recover the original global areas")
 products <- list(leave_one_region_out = regional)
 paths <- tables
 settings <- c(
-  "Reference run: fronts-analysis-106-f0cd107",
-  "Omissions: one of six hemispheric latitude bands. Fixed threshold of at least 24 species.",
+  paste("Reference run:", run_id),
+  paste("Omit one of six hemispheric bands. Fixed minimum:", minimum),
   "Denominator: all retained ocean area in each zone. Undefined ratios are blank."
 )
 if (!regions_only) {
   distribution <- file.path(args[[2]], "exposure_distribution.csv")
   inventory <- file.path(args[[2]], "input_files.csv")
+  if (active_run) {
+    stopifnot(normalizePath(args[[2]]) == normalizePath(file.path(run_dir, "thresholds")))
+    verify_stage(c(distribution, inventory))
+  }
   used <- read.csv(inventory)
   original <- read.csv(tables[["rasters"]])
   # A relocated run can have different paths. Match each raster by

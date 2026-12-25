@@ -30,7 +30,7 @@ tables <- "outputs/tables/main"
 dirs <- c("R", "config", "metadata", "maps", "results", tables, "outputs/tables/qc",
           file.path(records, "tables"), file.path(records, "exposure"))
 for (path in dirs) stopifnot(dir.create(file.path(work, path), recursive = TRUE))
-helpers <- c("roadmap_analysis.R", "exposure_grid.R", "species_sensitivity.R")
+helpers <- c("recorded_inputs.R", "roadmap_analysis.R", "exposure_grid.R", "species_sensitivity.R")
 stopifnot(all(file.copy(file.path("R", helpers), file.path(work, "R"))))
 setwd(work)
 source("R/roadmap_analysis.R")
@@ -47,14 +47,14 @@ masks <- terra::setValues(terra::rast(grid, nlyrs = 4), cbind(fronts, ocean))
 names(masks) <- c("velocity", "thermal", "union", "ocean")
 terra::writeRaster(masks, "front_masks.tif")
 
-# Ties at 23 keep the upper quartile at 23. The last column is land.
+# Ties at 22 move the upper quartile away from the archived value. The last column is land.
 # Rotate the positive records among 102 species and keep four zero maps.
 counts <- rep(c(
-   0, 23, 24,  1,  2, 99,
-   0, 23, 25,  1,  0, 99,
-  43, 23, 23,  0, 24, 99,
+   0, 22, 24,  1,  2, 99,
+   0, 22, 23,  1,  0, 99,
+  43, 22, 22,  0, 24, 99,
    0,  0,  1,  2,  0, 99,
-   0, 23, 20,  1,  2, 99,
+   0, 22, 20,  1,  2, 99,
    0,  0,  0,  0,  0, 99
 ), 6)
 hours <- matrix(0, nrow = length(counts), ncol = 106)
@@ -65,7 +65,7 @@ for (i in which(counts > 0)) {
 }
 exposed <- !is.na(hours) & hours > 0
 stopifnot(all(rowSums(exposed) == counts), sum(colSums(exposed) > 0) == 102,
-          quantile(counts[ocean == 1 & counts > 0], 0.75) == 23)
+          quantile(counts[ocean == 1 & counts > 0], 0.75) == 22)
 terra::writeRaster(terra::setValues(grid, counts), "species_exposure.tif")
 files <- paste0("map-", seq_len(106), ".tif")
 for (i in seq_along(files)) {
@@ -168,7 +168,7 @@ for (x in cases) {
   total <- rowSums(exposed[, keep, drop = FALSE])
   positive <- total[ocean == 1 & total > 0]
   q75 <- if (length(positive)) quantile(positive, 0.75, names = FALSE) else NA_real_
-  limit <- ifelse(x$threshold_rule == "fixed", 23, q75)
+  limit <- ifelse(x$threshold_rule == "fixed", 22, q75)
   stopifnot(
     all(x$n_species == sum(keep)), all(x$maximum_exposed_species == max(0, positive)),
     identical(x$front_definition, full$front_definition),
@@ -179,7 +179,7 @@ for (x in cases) {
   shares <- list()
   for (zone in names(zones)) {
     weights <- zones[[zone]]
-    high <- colSums(weights * (total > 23))
+    high <- colSums(weights * (total > 22))
     dynamic <- x$threshold_rule == "cohort"
     high[dynamic] <- colSums(weights * (total > q75))[dynamic]
     shares[[zone]] <- high / colSums(weights)
@@ -212,6 +212,38 @@ stopifnot(
   identical(birds$inside_high_exposure_area_km2, source_birds$inside_high_exposure_area_km2),
   identical(birds$outside_high_exposure_area_km2, source_birds$outside_high_exposure_area_km2)
 )
+# Reuse the synthetic inputs to exercise a complete staged handoff with a
+# different Q75. The fixed 24 comparison must remain independently available.
+Sys.setenv(ROADMAP_RUN_DIR = normalizePath(work))
+source("R/recorded_inputs.R")
+for (dir in c("exposure", "tables", "sensitivity_inputs", "species-sensitivity")) {
+  stopifnot(dir.create(dir))
+}
+stopifnot(file.copy(c(qc_path, map_path), "exposure"),
+          file.copy(list.files(tables, full.names = TRUE), "tables"),
+          file.copy(metadata[-match("input_files.csv", basename(metadata))], "sensitivity_inputs"))
+write.csv(species, "exposure/species_manifest.csv", row.names = FALSE)
+handoff <- data.frame(input = c("manifest", "qc", "map_inventory"),
+                      sha256 = sha256(c("exposure/species_manifest.csv", qc_path, map_path)))
+write.csv(handoff, "sensitivity_inputs/input_files.csv", row.names = FALSE)
+for (dir in c("exposure", "tables", "sensitivity_inputs")) seal_stage(dir)
+staged <- run_stage(script, c("species-sensitivity", ".", ".", "maps", "sensitivity_inputs"))
+common <- read.csv(verify_stage("species-sensitivity/historical_24.csv"))
+stopifnot(nrow(common) == 121 * 30, all(common$minimum_high_exposure_species == 24),
+          all(full$minimum_high_exposure_species == 23),
+          any(common$inside_high_exposure_area_km2[common$comparison == "full"] <
+                full$inside_high_exposure_area_km2[full$threshold_rule == "fixed"]),
+          identical(full, read.csv(verify_stage("species-sensitivity/full_cohort.csv"))))
+for (zone in names(zones)) {
+  measured <- common[[paste0(zone, "_high_exposure_area_km2")]][common$comparison == "full"]
+  expected <- colSums(zones[[zone]] * (counts >= 24))[full$threshold_rule == "fixed"]
+  stopifnot(isTRUE(all.equal(measured, expected)))
+}
+cat("changed", file = "exposure/species_manifest.csv", append = TRUE)
+stopifnot(inherits(try(analysis_inputs("manifest"), silent = TRUE), "try-error"))
+Sys.unsetenv("ROADMAP_RUN_DIR")
+message("PASS  Staged inputs, changed Q75, fixed 24 comparison and rejection of changed records")
+
 occupied <- try(run_stage(script, args), silent = TRUE)
 stopifnot(inherits(occupied, "try-error"), grepl("empty output directory", occupied))
 args[1] <- "rejected"
@@ -222,3 +254,34 @@ stopifnot(inherits(changed, "try-error"), grepl("Checksum differs", changed),
           !length(list.files(args[1])))
 setwd(root)
 message("PASS  Zero effort, identical groups, occupied output and changed map")
+
+# The range-rule comparison must account for each lost record, including
+# removed zeros, and reject a change to hours in a surviving cell.
+source("scripts/pipeline/compare_range_rules.R")
+small <- terra::rast(nrows = 1, ncols = 4)
+write_map <- function(name, hours) {
+  path <- file.path(work, name)
+  terra::writeRaster(terra::setValues(small, hours), path, datatype = "FLT8S")
+  path
+}
+old_map <- write_map("before.tif", c(1, 0, 2, NA))
+new_map <- write_map("after.tif", c(NA, NA, 2, NA))
+bad_map <- write_map("bad.tif", c(NA, NA, 3, NA))
+old_count <- terra::setValues(small, c(1, 0, 1, 0))
+new_count <- terra::setValues(small, c(0, 0, 1, 0))
+review <- data.frame(removed_cells = 2, removed_positive_cells = 1, removed_hours = 1)
+lost <- compare_maps(old_map, new_map, review, old_count, new_count)
+stopifnot(all(terra::values(lost) == c(1, 0, 0, 0)),
+          inherits(try(compare_maps(old_map, bad_map, review, old_count, new_count),
+                       silent = TRUE), "try-error"))
+baseline <- paper_inputs()
+curves <- read.csv(baseline["thresholds"])
+short <- curves[curves$minimum_exposed_species <= 41, ]
+padded <- extend_thresholds(short, 43)
+delta <- changes(curves, padded, c("front_definition", "latitude_band", "minimum_exposed_species"),
+                 c("inside_cells", "inside_to_outside_ratio"))
+tail_rows <- delta$minimum_exposed_species > 41
+stopifnot(all(delta$inside_cells_corrected[tail_rows] == 0),
+          all(is.na(delta$inside_to_outside_ratio_corrected[tail_rows])),
+          all(delta$inside_cells_change[!tail_rows] == 0))
+message("PASS  Cell losses, retained hours and comparisons above a changed maximum")

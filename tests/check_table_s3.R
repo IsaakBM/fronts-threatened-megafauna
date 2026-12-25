@@ -20,6 +20,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/paper_inputs.R")
 source("R/paper_figures.R")
 
@@ -93,10 +94,11 @@ stopifnot(system2(rscript, command) == 0)
 files <- c("table_s3.csv", "input_files.csv", "table_s3.pdf", "settings.txt")
 hashes <- vapply(file.path(work, files), digest::digest, character(1), file = TRUE,
                  algo = "sha256", serialize = FALSE, USE.NAMES = FALSE)
-verify_recorded_files(file.path(saved, files[1:2]), hashes[1:2])
+check_regeneration(saved, work)
+verify_recorded_files(file.path(saved, files[1]), hashes[1])
 inputs <- read.csv(file.path(saved, "input_files.csv"))
 stopifnot(nrow(inputs) == 12, identical(inputs$path[1:8], unname(paths[sources])))
-verify_recorded_files(inputs$path, inputs$sha256)
+verify_publication(inputs$path, inputs$sha256)
 stopifnot(system2(rscript, command, stdout = FALSE, stderr = FALSE) != 0)
 verify_recorded_files(file.path(work, files), hashes)
 message("PASS  Reproduced CSV, source checksums and overwrite protection")

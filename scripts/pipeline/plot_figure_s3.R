@@ -32,12 +32,7 @@ if (length(args) != 3L) stop("Supply new output, species overlap and Step 03 dir
 outdir <- sub("/+$", "", args[1])
 if (!nzchar(outdir) || file.exists(outdir)) stop("Choose a new output directory: ", outdir)
 
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
-paths <- c(qc = "outputs/tables/qc/species_exposure_qc.csv",
-           maps = file.path(records, "exposure/input_files.csv"),
-           figure = file.path(records, "figure/input_files.csv"))
-checks <- read.table(file.path(records, "SHA256SUMS"), colClasses = "character")
-verify_recorded_files(paths, checks$V1[match(paths, checks$V2)])
+paths <- analysis_inputs(c("qc", "maps", "figure"))
 
 # Follow the order in check_species_gfw_overlap.R in the data-prep checkout.
 selection <- c("Leucocarbo carunculatus", "Pseudobulweria macgillivrayi",
@@ -196,7 +191,7 @@ hashes <- vapply(files, digest::digest, character(1), algo = "sha256", file = TR
 write.csv(data.frame(path = c(original$path, files), sha256 = c(original$sha256, hashes)),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Step 06 species maps before the ocean mask, fronts-analysis-106-f0cd107.",
+  paste0("Step 06 species maps before the ocean mask, ", run_id, "."),
   "GFW v20261019, cumulative hours for assigned gears from 2016-01-01 to 2025-12-31.",
   "Seabirds: BirdLife International (IUCN Red List). Seals: AquaX, including Current = 0.",
   "Counts: positive cells / all mapped 0.05-degree cells before display aggregation.",

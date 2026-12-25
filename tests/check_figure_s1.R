@@ -21,6 +21,7 @@
 # ==============================================================================
 
 source("R/recorded_inputs.R")
+source("tests/publication_inventory.R")
 source("R/exposure_grid.R")
 source("R/front_overlap.R")
 
@@ -91,7 +92,7 @@ spatial <- match(c("front_masks.tif", "land.rds"), basename(original$path))
 stopifnot(nrow(files) == 10, !anyDuplicated(files$path),
           identical(files$path[1:2], original$path[spatial]),
           identical(files$sha256[1:2], original$sha256[spatial]))
-verify_recorded_files(files$path[-(1:2)], files$sha256[-(1:2)])
+verify_publication(files$path[-(1:2)], files$sha256[-(1:2)])
 message("PASS  Step 03 masks and land records, area input and plotting scripts")
 
 # --- 4) Recover both front footprints and the combined ocean domain -----------

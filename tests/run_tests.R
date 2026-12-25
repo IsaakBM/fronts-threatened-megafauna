@@ -96,11 +96,15 @@ stopifnot(dir.create(species))
 manifest <- data.frame(
   scientific_name = c("Pseudobulweria macgillivrayi", "Synthliboramphus craveri",
                       "Aetobatus flagellum"),
+  range_source = c("BirdLife", "BirdLife", "AquaX"),
+  aquax_range_rule = c(NA, NA, "positive"),
   status = "complete", output_filename = c("petrel.tif", "murrelet.tif", "ray.tif"),
   gears = "fixed_gear", gfw_version = "v20261019",
   gfw_start_date = "2016-01-01", gfw_end_date = "2025-12-31"
 )
-write.csv(manifest, file.path(species, "species_gfw_overlap_manifest.csv"), row.names = FALSE)
+manifest_path <- file.path(species, "species_gfw_overlap_manifest.csv")
+write.csv(manifest, manifest_path, row.names = FALSE, na = "")
+Sys.setenv(ROADMAP_AQUAX_RANGE_RULE = "positive")
 
 # The six coastal cells have two exposed species each. They enter the
 # species checks but must drop out before calculating the ocean quartiles.
@@ -130,6 +134,27 @@ stopifnot(
   all(count$qc$outside_range_cells == c(17, 29, 21))
 )
 message("PASS  Species counts and zero effort within a mapped range")
+
+# Both rules count positive hours identically once a species map is built.
+# Never allow old or unlabelled maps into the positive analysis.
+stopifnot("AquaX Current range rule: positive" %in% readLines(file.path(exposure, "settings.txt")))
+manifest$aquax_range_rule[3] <- "nonmissing"
+write.csv(manifest, manifest_path, row.names = FALSE, na = "")
+wrong <- try(run_stage("06_count_species_exposure.R", file.path(work, "wrong"),
+                       species, "--pilot"), silent = TRUE)
+stopifnot(inherits(wrong, "try-error"), grepl("requested AquaX range rule", wrong))
+Sys.setenv(ROADMAP_AQUAX_RANGE_RULE = "nonmissing")
+reference <- run_stage("06_count_species_exposure.R", file.path(work, "reference"),
+                       species, "--pilot")
+stopifnot(identical(reference$qc, count$qc))
+write.csv(manifest[names(manifest) != "aquax_range_rule"], manifest_path, row.names = FALSE)
+unknown <- try(run_stage("06_count_species_exposure.R", file.path(work, "unknown"),
+                         species, "--pilot"), silent = TRUE)
+stopifnot(inherits(unknown, "try-error"), grepl("Missing AquaX range rule", unknown))
+Sys.setenv(ROADMAP_AQUAX_RANGE_RULE = "positive")
+manifest$aquax_range_rule[3] <- "positive"
+write.csv(manifest, manifest_path, row.names = FALSE, na = "")
+message("PASS  Step 06 verifies and records the AquaX range rule")
 
 # --- 5) Check the latitude bands and area denominators in Step 07 -------------
 

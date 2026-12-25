@@ -31,36 +31,12 @@ source("R/species_sensitivity.R", local = TRUE)
 args <- roadmap_args(c("OUTPUT_DIR", "FRONT_OUTPUT_DIR", "EXPOSURE_OUTPUT_DIR",
                        "SPECIES_OVERLAP_DIR", "SENSITIVITY_INPUT_DIR"))
 outdir <- args[[1]]
-run <- "fronts-analysis-106-f0cd107"
-records <- file.path("outputs/provenance", run)
-tables <- c(
-  maps = file.path(records, "exposure/input_files.csv"),
-  rasters = file.path(records, "tables/input_files.csv"),
-  qc = "outputs/tables/qc/species_exposure_qc.csv",
-  high = "outputs/tables/main/high_exposure_inside_outside_by_lat_band.csv",
-  ratios = "outputs/tables/main/inside_outside_exposure_ratio_summary.csv"
-)
-metadata <- file.path(args[[5]], c("input_files.csv", "sensitivity_groups.csv",
-                                  "sensitivity_species.csv"))
-handoff <- "config/sensitivity-inputs.sha256"
-checks <- read.table(file.path(records, "SHA256SUMS"), col.names = c("sha256", "path"))
-prepared <- read.table(handoff, col.names = c("sha256", "file"))
-
-#' Verify local copies against their recorded SHA-256 values
-#' @param paths Input files in the order of the expected hashes.
-#' @param expected Checksums from the inventory for this batch.
-#' @return Invisibly return TRUE after checking every input.
-check_inputs <- function(paths, expected) {
-  for (i in seq_along(paths)) {
-    if (!file.exists(paths[i])) stop("Missing input: ", paths[i])
-    hash <- digest::digest(paths[i], algo = "sha256", file = TRUE, serialize = FALSE)
-    if (is.na(expected[i]) || hash != expected[i]) stop("Checksum differs for ", paths[i])
-  }
-  invisible(TRUE)
-}
-
-check_inputs(tables, checks$sha256[match(tables, checks$path)])
-check_inputs(metadata, prepared$sha256[match(basename(metadata), prepared$file)])
+source("R/recorded_inputs.R", local = TRUE)
+run <- run_id
+tables <- analysis_inputs(c("maps", "rasters", "qc", "high", "ratios"))
+metadata <- sensitivity_inputs(args[[5]], c("input_files.csv", "sensitivity_groups.csv",
+                                            "sensitivity_species.csv"))
+handoff <- if (active_run) file.path(args[[5]], "SHA256SUMS") else "config/sensitivity-inputs.sha256"
 groups <- read.csv(metadata[2])
 species <- read.csv(metadata[3], colClasses = "character")
 species$positive_effort <- as.logical(species$positive_effort)
@@ -84,9 +60,9 @@ cohorts <- sensitivity_cohorts(species, groups)
 rasters <- c(file.path(args[[2]], "front_masks.tif"),
              file.path(args[[3]], "species_exposure.tif"))
 inputs <- read.csv(tables[["rasters"]])
-check_inputs(rasters, inputs$sha256[match(basename(rasters), basename(inputs$path))])
+verify_recorded_files(rasters, inputs$sha256[match(basename(rasters), basename(inputs$path))])
 paths <- file.path(args[[4]], species$output_filename)
-check_inputs(paths, species$map_sha256)
+verify_recorded_files(paths, species$map_sha256)
 
 masks <- roadmap_front_masks(rasters[1])
 exposure <- roadmap_raster(rasters[2])
@@ -106,9 +82,14 @@ message("PASS  Individual maps reproduce the Step 06 counts and species checks")
 high <- read.csv(tables[["high"]])
 ratios <- read.csv(tables[["ratios"]])
 cutoff <- unique(high$upper_quartile_cutoff)
-stopifnot(identical(as.numeric(cutoff), 23))
+minimum <- high_minimum(high)
 zones <- sensitivity_zones(latitude$regions)
-result <- sensitivity_summary(counts$totals, cohorts$labels, zones, cutoff)
+result <- sensitivity_summary(counts$totals, cohorts$labels, zones, cutoff, historical = active_run)
+if (active_run) {
+  historical <- result$threshold_rule == "historical_24"
+  write.csv(result[historical, ], file.path(outdir, "historical_24.csv"), row.names = FALSE, na = "")
+  result <- result[!historical, ]
+}
 full <- result[result$comparison == "full", ]
 fixed <- full[full$threshold_rule == "fixed", ]
 
@@ -145,8 +126,8 @@ write.csv(individual, file.path(outdir, "species_leave_one_out.csv"), row.names 
 write.csv(membership, file.path(outdir, "group_sensitivity.csv"), row.names = FALSE, na = "")
 roadmap_record(outdir, c(
   paste("Reference run:", run),
-  "Cohort: 106 completed maps, including four with zero positive effort.",
-  "Fixed threshold: at least 24 species, the original Figure 1 upper class.",
+  paste("Completed maps:", nrow(species), "with zero positive effort:", sum(!species$positive_effort)),
+  paste("Fixed threshold: at least", minimum, "species."),
   "Cohort threshold: strictly above the global Q75 among positive ocean cells.",
   "Denominator: all ocean area in each front zone and latitude band.",
   "Changes: selected cohort minus the full cohort for the same zone and rule.",

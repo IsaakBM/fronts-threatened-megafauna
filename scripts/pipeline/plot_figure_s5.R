@@ -53,17 +53,15 @@ species$range_label <- mapped$range_label
 # --- 2) Distinguish a measured zero on both sides from an unpaired range -----
 
 paired <- species$coverage == "both"
-outside_only <- species$coverage == "outside_only"
-stopifnot(sum(paired) == 103, sum(outside_only) == 3,
-          all(is.na(species$difference_pp) == outside_only),
-          all(is.na(species$inside_pct) == outside_only), all(is.finite(species$outside_pct)),
-          all(species$inside_range_km2[outside_only] == 0),
-          all(species$taxonomic_group[outside_only] == "Seabirds"),
-          sum(!species$positive_ocean_effort) == 4,
+has_inside <- species$inside_range_km2 > 0
+has_outside <- species$outside_range_km2 > 0
+stopifnot(identical(paired, has_inside & has_outside),
+          identical(is.na(species$difference_pp), !paired),
+          identical(is.na(species$inside_pct), !has_inside),
+          identical(is.na(species$outside_pct), !has_outside),
           isTRUE(all.equal(species$difference_pp, species$inside_pct - species$outside_pct)))
 ties <- paired & !species$positive_ocean_effort
-stopifnot(sum(ties) == 3, all(species$difference_pp[ties] == 0),
-          all(is.na(species$inside_to_outside_ratio[ties])))
+stopifnot(all(species$difference_pp[ties] == 0), all(is.na(species$inside_to_outside_ratio[ties])))
 
 # Use the saved summaries for the figure. Check their denominators and
 # directions before sorting the paired rows within each taxonomic group.
@@ -79,11 +77,11 @@ for (i in seq_len(nrow(groups))) {
   keep <- group$taxonomic_group == "All species" | species$taxonomic_group == group$taxonomic_group
   difference <- species$difference_pp[keep & paired]
   stopifnot(sum(keep) == group$mapped, length(difference) == group$paired,
-            sum(keep & outside_only) == group$unpaired, sum(difference < -1e-10) == group$higher_outside,
+            sum(keep & !paired) == group$unpaired, sum(difference < -1e-10) == group$higher_outside,
             sum(abs(difference) <= 1e-10) == group$equal, sum(difference > 1e-10) == group$higher_inside,
             isTRUE(all.equal(median(difference), group$median_difference_pp)))
 }
-message("PASS  All 106 species, 103 paired differences and six recorded summaries")
+message("PASS  All 106 species, paired differences and six recorded summaries")
 
 species$panel <- ifelse(paired, "B", "C")
 index <- order(species$panel, match(species$taxon_label, taxa), species$difference_pp,
@@ -93,7 +91,8 @@ unpaired <- species[species$panel == "C", ]
 
 # --- 3) Panel A. Compare the direction of the difference across taxa ---------
 
-height <- 220
+height <- 220 + 4.5 * max(0, nrow(unpaired) - 3)
+span <- 10 * ceiling(max(30, abs(species$difference_pp), na.rm = TRUE) / 10)
 ink <- "#232323"
 inside <- zone_colours[["inside"]]
 outside <- zone_colours[["outside"]]
@@ -116,14 +115,14 @@ figure_text <- function(label, x, y, size = 8, face = "plain", colour = ink, jus
 #' @return Signed labels with two decimal places and an unsigned zero.
 difference_label <- function(x) {
   sign <- ifelse(x < 0, "−", ifelse(x > 0, "+", ""))
-  paste0(sign, sprintf("%.2f", abs(x)))
+  ifelse(is.na(x), "—", paste0(sign, sprintf("%.2f", abs(x))))
 }
 
 # Each bar spans the paired species in that row. Each species has equal
 # weight, regardless of range size. Give the counts alongside the bars.
 y <- 9 + 5.3 * (0:5)
 bar_left <- 45
-scale <- 47 / groups$paired
+scale <- 47 / pmax(1, groups$paired)
 outside_end <- bar_left + groups$higher_outside * scale
 inside_start <- outside_end + groups$equal * scale
 face <- c("bold", rep("plain", 5))
@@ -157,19 +156,20 @@ summary_panel <- grid::grobTree(
 #' @return Species names, signed differences and the corresponding points.
 species_group <- function(group, left, top) {
   x <- species[species$panel == "B" & species$taxon_label == group, ]
+  if (!nrow(x)) return(figure_text(paste(group, "(no pairs)"), left, top, 8.5))
   y <- top + 4.6 + pitch * (seq_len(nrow(x)) - 1)
   difference <- x$difference_pp
   origin <- left + 57
-  point <- origin + 0.5 * difference
+  point <- origin + 15 * difference / span
   ticks <- origin + 0.5 * c(-30, -15, 0, 15, 30)
   stopifnot(all(point >= left + 40 & point <= left + 75))
   colour <- ifelse(difference > 0, inside, outside)
-  tied <- difference == 0
+  tied <- abs(difference) <= 1e-10
   grid::grobTree(
     grid::rectGrob(mm(left), mm(height - top), mm(87), mm(5), just = "left",
                    gp = grid::gpar(fill = band, col = NA)),
     figure_text(group, left + 0.6, top, 8.5, "bold"),
-    figure_text(c("−30", "−15", "0", "+15", "+30"), ticks, top, 7.5, just = "centre"),
+    figure_text(c(paste0("−", span), paste0("−", span / 2), "0", paste0("+", span / 2), paste0("+", span)), ticks, top, 7.5, just = "centre"),
     figure_text("pp", left + 83, top, 8, "bold", just = "centre"),
     grid::rectGrob(mm(left), mm(height - y), mm(87), mm(pitch), just = "left",
                    gp = grid::gpar(fill = rep(c("white", "#F3F6F7"), length.out = nrow(x)), col = NA)),
@@ -203,18 +203,20 @@ for (group in taxa[-1]) {
   top <- top + 7.8 + pitch * groups$paired[groups$taxon_label == group]
 }
 
-# --- 5) Panel C. Report the three outside percentages without differences ----
+# --- 5) Show available percentages for ranges missing one or both zones -----
 
-# No mapped ocean area inside fronts means the inside percentage is
-# undefined. The outside zero for the Rough-faced Shag is measured.
-unpaired_panel <- grid::grobTree(
+rows <- 201 + 4.5 * seq_len(nrow(unpaired))
+percent <- function(x) ifelse(is.na(x), "—", sprintf("%.2f%%", x))
+unpaired_panel <- if (!nrow(unpaired)) grid::nullGrob() else grid::grobTree(
   figure_text("C", 1, 195, 11, "bold"),
+  figure_text("Unpaired ranges", 9, 195, 8.5, "bold"),
   grid::rectGrob(mm(1), mm(height - 201), mm(87), mm(5), just = "left",
                  gp = grid::gpar(fill = band, col = NA)),
-  figure_text("Seabirds", 1.6, 201, 8.5, "bold"),
-  figure_text("Exposed range outside fronts", 87, 201, 8, "bold", just = "right"),
-  figure_text(unpaired$scientific_name, 1.6, c(206, 210.5, 215), 8, "italic"),
-  figure_text(sprintf("%.2f%%", unpaired$outside_pct), 87, c(206, 210.5, 215), 8, just = "right")
+  figure_text("Species", 1.6, 201, 8.5, "bold"),
+  figure_text(c("Inside", "Outside"), c(66, 87), 201, 8, "bold", just = "right"),
+  figure_text(unpaired$scientific_name, 1.6, rows, 8, "italic"),
+  figure_text(percent(unpaired$inside_pct), 66, rows, 8, just = "right"),
+  figure_text(percent(unpaired$outside_pct), 87, rows, 8, just = "right")
 )
 figure <- grid::grobTree(summary_panel, paired_panel, unpaired_panel)
 save_paper_figure(figure, outdir, "figure_s5", height = height)
@@ -231,12 +233,12 @@ files[1] <- basename(files[1])
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Step 12: fronts-sensitivity-ac74ae7, union of persistent thermal and velocity fronts.",
+  paste0("Step 12: ", run_id, ", union of persistent thermal and velocity fronts."),
   "Exposure: positive recorded hours for assigned gears in 2016–2025.",
   "Denominator: each species' mapped ocean range in the corresponding zone.",
   "A: direction counts and median paired differences. Each paired species counts once.",
-  "B: inside minus outside in percentage points for the 103 paired species.",
-  "C: outside percentages for three unpaired seabirds. Missing values remain blank.",
+  paste("B: inside minus outside in percentage points for", sum(paired), "paired species."),
+  paste("C: available percentages for", nrow(unpaired), "unpaired species. Dashes indicate no range."),
   "Order: taxonomic group, signed difference, scientific name.",
   paste("Export: 180 x", height, "mm, Cairo PDF and 300 dpi PNG."),
   "", trimws(capture.output(sessionInfo()), which = "right")

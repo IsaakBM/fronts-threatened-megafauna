@@ -7,17 +7,15 @@
 #
 #  Purpose
 #    Combine the species maps listed in the data-preparation manifest.
-#    The default three-species pilot checks positive, zero and missing values.
 #
 #  Preview from the repository root
 #    Set run_dir as in docs/roadmap-analysis-on-grit.md.
-#    overlap_dir=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep/outputs/species_gfw_overlap
+#    overlap_dir="$ROADMAP_RUN_DIR/overlap"
 #    DRY_RUN=1 bash scripts/runners/run_06_count_species_exposure.sh \
 #      "$run_dir/exposure" "$overlap_dir" --all
 #
 #  Options
-#    Use --pilot for the controls or --all for all 106 completed species.
-#    Choose a separate destination for each cohort.
+#    Default to all 106 completed species.
 #    Preview is the default. Set DRY_RUN=0 only for an authorized submission.
 # ==============================================================================
 
@@ -34,8 +32,13 @@ usage() {
 }
 
 if [[ $# != 2 && $# != 3 ]]; then usage; fi
-if [[ $# == 2 ]]; then set -- "$@" --pilot; fi
+if [[ $# == 2 ]]; then set -- "$@" --all; fi
 if [[ "$3" != --pilot && "$3" != --all ]]; then usage; fi
+export ROADMAP_AQUAX_RANGE_RULE="${ROADMAP_AQUAX_RANGE_RULE-positive}"
+case "$ROADMAP_AQUAX_RANGE_RULE" in
+  positive|nonmissing) printf 'Expected AquaX Current range rule: %s\n' "$ROADMAP_AQUAX_RANGE_RULE" ;;
+  *) echo "Use positive or nonmissing for ROADMAP_AQUAX_RANGE_RULE." >&2; exit 1 ;;
+esac
 
 # --- 2) Pass the resource request and inputs to the shared runner -------------
 

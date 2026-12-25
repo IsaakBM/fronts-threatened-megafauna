@@ -42,7 +42,8 @@ stopifnot(identical(labels$scientific_name[labels$map_status == "pending_range"]
           nrow(mapped) == 106, !anyDuplicated(mapped$scientific_name),
           identical(mapped$scientific_name, gears$scientific_name),
           identical(mapped$scientific_name, qc$scientific_name),
-          identical(mapped$gears, qc$gears), sum(qc$positive_cells == 0) == 4)
+          identical(mapped$gears, qc$gears),
+          identical(mapped$effort_status == "Zero recorded effort", qc$positive_cells == 0))
 
 # An assignment indicates which gears were selected for the species.
 # A mapped species with zero recorded hours retains all its assignments.
@@ -208,9 +209,9 @@ files[1:2] <- basename(files[1:2])
 write.csv(data.frame(path = unname(files), sha256 = hashes),
           file.path(outdir, "input_files.csv"), row.names = FALSE)
 writeLines(c(
-  "Reference run: fronts-analysis-106-f0cd107.",
+  paste0("Reference run: ", run_id, "."),
   "Gear inventory: GFW v20261019, 2016–2025.",
-  "Cohort: 106 mapped species, including four with zero positive effort.",
+  paste("Mapped species:", nrow(qc), "with zero positive effort:", sum(qc$positive_cells == 0)),
   "A: species assigned to each gear. A species can appear in several bars.",
   "B: 1 indicates an assigned gear and 0 an unassigned gear.",
   "Order: gear frequency from the audit and scientific name within each group.",

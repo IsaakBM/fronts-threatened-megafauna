@@ -105,6 +105,10 @@ roadmap_record <- function(outdir, settings, paths, hash = TRUE) {
     settings, "", capture.output(sessionInfo()),
     paste(names(sf::sf_extSoftVersion()), sf::sf_extSoftVersion(), collapse = "; ")
   ), file.path(outdir, "settings.txt"))
+  if (nzchar(Sys.getenv("ROADMAP_RUN_DIR"))) {
+    source("R/recorded_inputs.R", local = TRUE)
+    seal_stage(outdir)
+  }
   invisible(inputs)
 }
 

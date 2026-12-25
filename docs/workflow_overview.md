@@ -24,15 +24,17 @@ is an optional rebuild of FSLE persistence from the AVISO stacks.
 ## 2. Count exposed species
 
 Data-prep sums recorded fishing hours across the distinct gears assigned
-to each species and masks the result to its range. For AquaX, a
-non-missing `Current` value defines the range, including zero suitability.
+to each species and masks the result to its range. New AquaX Parquet maps
+require `Current > 0`. The archived full-paper results use the original
+nonmissing footprint, including zero scores. Step 06 verifies the range
+rule in the input manifest before counting exposure.
 For seabirds, the range is the footprint of the retained BirdLife polygons.
 
 Step 06 counts a species once in each cell with positive hours. Zero hours
 within range and NoData outside range both contribute zero to the count.
 The [species checks](../outputs/tables/qc/species_exposure_qc.csv) keep
 the two categories separate. See the [handoff](full_paper_data_handoff.md)
-for the pending species and the four mapped species with zero positive effort.
+for the archived cohort. Each run derives zero-effort status from the new maps.
 
 ## 3. Compare ocean area inside and outside fronts
 
