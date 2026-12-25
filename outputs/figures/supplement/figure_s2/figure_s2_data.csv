@@ -1,0 +1,107 @@
+"taxonomic_group","scientific_name","drifting_longlines","set_longlines","trawlers","fixed_gear","set_gillnets","other_purse_seines","purse_seines","tuna_purse_seines","driftnets","other_fishing","pots_and_traps","pole_and_line","other_seines","seiners","dredge_fishing","trollers"
+"Sharks and rays","Aetobatus flagellum",1,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0
+"Sharks and rays","Aetobatus laticeps",1,1,1,1,0,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Aetobatus ocellatus",0,0,1,1,0,0,0,0,1,0,0,0,1,0,0,0
+"Sharks and rays","Aetomylaeus bovinus",0,0,1,1,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Aetomylaeus vespertilio",1,1,1,0,1,0,0,0,1,1,1,0,1,0,0,0
+"Sharks and rays","Alopias pelagicus",1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Alopias superciliosus",1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Alopias vulpinus",1,0,1,0,1,1,1,1,0,0,1,0,0,0,0,0
+"Sharks and rays","Carcharhinus brachyurus",1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharhinus falciformis",0,0,1,1,1,0,0,0,0,0,1,0,0,0,0,0
+"Sharks and rays","Carcharhinus limbatus",1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharhinus longimanus",1,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharhinus obscurus",1,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharhinus perezi",1,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharhinus signatus",1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Carcharodon carcharias",1,1,1,0,0,0,0,0,1,0,0,0,0,0,0,0
+"Sharks and rays","Centrophorus squamosus",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Centrophorus uyato",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Centroscymnus owstonii",1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Cetorhinus maximus",1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Dalatias licha",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Echinorhinus brucus",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Galeorhinus galeus",1,1,1,1,0,0,0,0,0,0,1,0,0,0,0,1
+"Sharks and rays","Isurus oxyrinchus",1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Isurus paucus",1,0,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Lamna nasus",1,0,0,0,1,1,1,1,0,0,0,1,0,0,0,0
+"Sharks and rays","Mobula alfredi",1,1,1,1,0,1,1,1,1,0,1,0,0,0,0,0
+"Sharks and rays","Mobula birostris",1,1,1,1,0,1,1,1,1,0,1,0,0,0,0,0
+"Sharks and rays","Mobula hypostoma",1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0
+"Sharks and rays","Mobula mobular",1,0,1,0,1,1,1,1,1,1,0,0,0,0,0,0
+"Sharks and rays","Mobula munkiana",1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0
+"Sharks and rays","Mobula tarapacana",1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0
+"Sharks and rays","Mobula thurstoni",1,0,1,0,1,0,0,0,1,1,0,0,0,0,0,0
+"Sharks and rays","Myliobatis aquila",1,1,1,0,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Myliobatis chilensis",0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Myliobatis peruvianus",0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Nasolamia velox",1,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Odontaspis ferox",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Rhincodon typus",0,0,0,1,0,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Rhinoptera bonasus",1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0
+"Sharks and rays","Rhinoptera brasiliensis",1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Rhinoptera javanica",1,1,1,1,1,1,1,1,0,0,0,0,1,0,0,0
+"Sharks and rays","Rhizoprionodon porosus",1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Rhynchobatus mononoke",0,0,1,1,0,0,0,0,0,0,1,0,0,1,0,0
+"Sharks and rays","Somniosus microcephalus",1,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Sphyrna lewini",0,1,0,0,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Sphyrna mokarran",0,1,0,0,0,1,1,1,0,1,0,0,0,0,0,0
+"Sharks and rays","Sphyrna zygaena",1,1,1,1,1,1,1,1,0,0,0,0,0,0,0,0
+"Sharks and rays","Squalus acanthias",1,1,1,1,0,0,0,0,0,0,0,0,0,0,1,0
+"Sharks and rays","Stegostoma tigrinum",0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sharks and rays","Torpedo panthera",0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Sea turtles","Dermochelys coriacea",1,0,1,0,0,0,0,0,1,1,0,0,0,0,0,0
+"Sea turtles","Eretmochelys imbricata",0,0,0,0,1,0,0,0,1,0,0,0,0,0,0,0
+"Sea turtles","Lepidochelys kempii",1,1,1,0,1,0,0,0,1,0,1,1,0,0,0,0
+"Sea turtles","Lepidochelys olivacea",1,0,1,0,1,1,1,1,1,0,0,1,0,0,0,0
+"Seabirds","Ardenna bulleri",1,1,1,0,1,0,0,0,1,0,0,0,0,0,0,0
+"Seabirds","Ardenna creatopus",1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Brachyramphus marmoratus",0,0,0,1,1,0,0,0,0,0,0,0,0,1,0,0
+"Seabirds","Diomedea amsterdamensis",1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+"Seabirds","Diomedea antipodensis",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Diomedea dabbenena",1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+"Seabirds","Diomedea epomophora",1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Diomedea exulans",1,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0
+"Seabirds","Diomedea sanfordi",1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0
+"Seabirds","Eudyptes chrysolophus",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Eudyptes moseleyi",0,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0
+"Seabirds","Eudyptes robustus",0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Fratercula arctica",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Fregata aquila",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Larus audouinii",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Leucocarbo carunculatus",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Megadyptes antipodes",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Phoebastria albatrus",0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Phoebastria irrorata",1,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+"Seabirds","Phoebetria fusca",1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Procellaria aequinoctialis",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Procellaria conspicillata",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Procellaria parkinsoni",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Pseudobulweria macgillivrayi",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Puffinus huttoni",1,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Puffinus yelkouan",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Rissa tridactyla",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Spheniscus demersus",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Spheniscus humboldti",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Spheniscus mendiculus",0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+"Seabirds","Synthliboramphus craveri",0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+"Seabirds","Synthliboramphus hypoleucus",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Synthliboramphus scrippsi",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Synthliboramphus wumizusume",0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0
+"Seabirds","Thalassarche carteri",1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Thalassarche chlororhynchos",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Thalassarche chrysostoma",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Thalassarche eremita",1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Thalassarche impavida",1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Seabirds","Thalassarche salvini",1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Pinnipeds","Arctocephalus galapagoensis",0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+"Pinnipeds","Arctocephalus gazella",0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0
+"Pinnipeds","Callorhinus ursinus",0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0
+"Pinnipeds","Cystophora cristata",0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0
+"Pinnipeds","Monachus monachus",1,1,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Pinnipeds","Neomonachus schauinslandi",0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0
+"Pinnipeds","Phocarctos hookeri",0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0
+"Cetaceans","Eubalaena glacialis",0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0
+"Cetaceans","Physeter macrocephalus",0,1,0,0,1,0,0,0,1,0,0,0,0,0,0,0
+"Cetaceans","Pontoporia blainvillei",0,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0
+"Cetaceans","Sousa sahulensis",0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0

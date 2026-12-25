@@ -1,0 +1,27 @@
+Reference runs: fronts-analysis-106-f0cd107, fronts-sensitivity-ac74ae7 and saved latitude comparisons.
+Thresholds: 1 through 43 globally for each front definition. The upper class starts at 24.
+Area weighting: the 30 original Step 13 comparisons retain their recorded reference and change.
+Latitude: three metrics under observed, three-band and six-band schemes and six separate omissions.
+Membership: combined fronts globally, with fixed and cohort thresholds for every selection.
+Ratios divide the inside value by the outside value. Blank ratios have a zero outside percentage.
+Export: two landscape A4 pages, Cairo PDF. Percentages and means to two decimals, ratios to three.
+
+R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS 27.3
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.0 grid_4.6.0     digest_0.6.39

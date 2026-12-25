@@ -107,8 +107,10 @@ land <- plot_geometry(polygon_paths[[3]])
 # --- 4) Match the legend labels and colors to the shared richness classes -----
 
 bin_labels <- if (length(breaks) == 1L) as.character(breaks) else {
-  paste0(c("", rep(">", n_classes - 1L)), format(head(breaks, -1), trim = TRUE),
-         "-", format(tail(breaks, -1), trim = TRUE))
+  # The classes are right-closed. Express each interval as whole counts.
+  lower <- c(ceiling(breaks[1]), floor(breaks[-c(1, length(breaks))]) + 1)
+  upper <- floor(tail(breaks, -1))
+  ifelse(lower == upper, as.character(lower), paste0(lower, "–", upper))
 }
 inside_palette <- c("#FFF4A3", "#FFBE3B", "#FF7F32", "#D7191C")[seq_len(n_classes)]
 outside_palette <- c("#F2F2F2", "#E3E3E3", "#CDCDCD", "#ADADAD")[seq_len(n_classes)]
@@ -145,16 +147,16 @@ axis_labels <- sf::st_transform(axis_labels, robinson)
 #' @param outlines Draw hollow swatches for front outlines.
 #' @return A grid grob.
 figure_legend <- function(title, labels, colors, top, outlines = FALSE) {
-  key_y <- grid::unit(top - 0.35 - (seq_along(labels) - 0.5) * 0.24, "inches")
+  key_y <- grid::unit(top - 0.15 - (seq_along(labels) - 0.5) * 0.12, "inches")
   grid::grobTree(
     grid::textGrob(title, x = 0, y = grid::unit(top, "inches"),
-                   just = c("left", "top"), gp = grid::gpar(fontsize = 10)),
-    grid::rectGrob(x = grid::unit(0.115, "inches"), y = key_y,
-                   width = grid::unit(0.23, "inches"), height = grid::unit(0.23, "inches"),
-                   gp = if (outlines) grid::gpar(fill = NA, col = colors, lwd = 1.6)
+                   just = c("left", "top"), gp = grid::gpar(fontsize = 8, fontface = "bold")),
+    grid::rectGrob(x = grid::unit(0.0575, "inches"), y = key_y,
+                   width = grid::unit(0.115, "inches"), height = grid::unit(0.115, "inches"),
+                   gp = if (outlines) grid::gpar(fill = NA, col = colors, lwd = 0.8)
                    else grid::gpar(fill = colors, col = NA)),
-    grid::textGrob(labels, x = grid::unit(0.31, "inches"), y = key_y,
-                   just = "left", gp = grid::gpar(fontsize = 9))
+    grid::textGrob(labels, x = grid::unit(0.155, "inches"), y = key_y,
+                   just = "left", gp = grid::gpar(fontsize = 7))
   )
 }
 
@@ -167,12 +169,12 @@ bounds <- terra::ext(projected)
 frame <- sf::st_bbox(footprint)
 
 # Clip the projected view only. Breaks still come from all positive ocean cells.
-view_y <- frame[c("ymin", "ymax")] + c(-500000, 100000)
+view_y <- frame[c("ymin", "ymax")] + c(-730000, 100000)
 if (crop_poles) {
   crop_limits <- sf::st_sfc(sf::st_point(c(0, -60)), sf::st_point(c(0, 75)), crs = 4326)
   view_y <- sf::st_coordinates(sf::st_transform(crop_limits, robinson))[, "Y"]
 }
-figure_height <- if (crop_poles) 5.7 else 7
+figure_height <- if (crop_poles) 2.85 else 3.5
 figure_name <- switch(
   variant,
   "--crop-poles" = "figure_1_cropped.png",
@@ -181,26 +183,26 @@ figure_name <- switch(
 )
 
 if (simplified) view_y <- frame[c("ymin", "ymax")] + c(-100000, 100000)
-view_x <- frame[c("xmin", "xmax")] + c(if (simplified) -100000 else -450000, 100000)
+view_x <- frame[c("xmin", "xmax")] + c(if (simplified) -100000 else -690000, 100000)
 
 map <- ggplot2::ggplot() +
   ggplot2::annotation_raster(map_colors, bounds$xmin, bounds$xmax, bounds$ymin, bounds$ymax) +
   ggplot2::geom_sf(
-    data = graticule, color = "#BFBFBF", linewidth = 0.25,
+    data = graticule, color = "#BFBFBF", linewidth = 0.125,
     alpha = if (simplified) 0.32 else 0.8
   ) +
   ggplot2::geom_sf(data = velocity, color = front_colors[["Velocity"]], fill = NA,
-                   linewidth = 0.3) +
+                   linewidth = 0.15) +
   ggplot2::geom_sf(data = thermal, color = front_colors[["Thermal"]], fill = NA,
-                   linewidth = 0.3) +
-  ggplot2::geom_sf(data = land, fill = "grey20", color = "grey30", linewidth = 0.2) +
-  ggplot2::geom_sf(data = footprint, color = "grey50", linewidth = 0.75) +
+                   linewidth = 0.15) +
+  ggplot2::geom_sf(data = land, fill = "grey20", color = "grey30", linewidth = 0.1) +
+  ggplot2::geom_sf(data = footprint, color = "grey50", linewidth = 0.375) +
   (if (!crop_poles && !simplified) ggplot2::geom_sf_text(
-    data = axis_labels, ggplot2::aes(label = label), nudge_y = -250000,
-    size = 3, color = "grey30"
+    data = axis_labels, ggplot2::aes(label = label), nudge_y = -365000,
+    size = 2.46, color = "grey30"
   )) +
-  (if (!simplified) ggplot2::annotate("text", x = frame[["xmin"]] - 220000, y = 0,
-                    label = "0°", size = 3, color = "grey30")) +
+  (if (!simplified) ggplot2::annotate("text", x = frame[["xmin"]] - 330000, y = 0,
+                    label = "0°", size = 2.46, color = "grey30")) +
   ggplot2::coord_sf(crs = sf::st_crs(robinson), default_crs = sf::st_crs(robinson),
                     xlim = view_x,
                     ylim = view_y,
@@ -208,28 +210,31 @@ map <- ggplot2::ggplot() +
   ggplot2::theme_void()
 
 # Stack the two count legends in descending order above the front outlines.
-group_height <- 0.47 + 0.24 * n_classes
-legend_top <- figure_height / 2 + group_height + 0.36
+group_height <- 0.23 + 0.12 * n_classes
+legend_top <- figure_height / 2 + group_height + 0.18
 
+grDevices::pdf(NULL)
 figure <- grid::grobTree(
   grid::grobTree(ggplot2::ggplotGrob(map),
-                 vp = grid::viewport(x = 0, width = 0.91, just = "left")),
+                 vp = grid::viewport(x = 0, width = 0.90, just = "left")),
   grid::grobTree(
-    figure_legend("Species at threat\n(inside)", rev(bin_labels), rev(inside_palette), legend_top),
-    figure_legend("Species at threat\n(outside)", rev(bin_labels), rev(outside_palette),
+    figure_legend("Inside", rev(bin_labels), rev(inside_palette), legend_top),
+    figure_legend("Outside", rev(bin_labels), rev(outside_palette),
                   legend_top - group_height),
-    figure_legend("High front\npersistence", names(front_colors), front_colors,
+    figure_legend("Fronts", names(front_colors), front_colors,
                   legend_top - 2 * group_height, outlines = TRUE),
-    vp = grid::viewport(x = 0.917, width = 0.083, just = "left")
+    vp = grid::viewport(x = 0.907, width = 0.093, just = "left")
   )
 )
+
+invisible(grDevices::dev.off())
 
 # --- 8) Export the PNG and record the classification and display settings -----
 
 ggplot2::ggsave(
   file.path(outdir, figure_name),
-  plot = figure, width = 14, height = figure_height,
-  units = "in", dpi = 300, bg = "white",
+  plot = figure, width = 7, height = figure_height,
+  units = "in", dpi = 600, bg = "white",
   device = grDevices::png, type = "cairo"
 )
 
@@ -240,6 +245,7 @@ roadmap_record(outdir, c(
         if (crop_poles) "view cropped to 60 S–75 N" else
           if (simplified) "full globe without axis labels, lighter graticules" else
             "full globe",
-        "with the archived palettes and legend layout, nearest-neighbor classes at 10 km."),
+        "with the archived palettes and compact count keys, nearest-neighbor classes at 10 km."),
+  "Export: 7 inches wide at 600 dpi. Labels show integer species counts.",
   "Front outlines simplified at 0.2 degrees for display."
 ), c(mask_path, exposure_path, polygon_paths))

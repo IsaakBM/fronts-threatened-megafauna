@@ -9,6 +9,11 @@ The checks require no GRIT connection or changes to the existing run.
 | `Rscript --vanilla tests/run_tests.R` | Steps 03, 06, 07 and 09 on a 30-cell grid | `terra`, `sf`, `digest`, `ggplot2` and PNG support through Cairo |
 | `Rscript --vanilla tests/check_fronts.R` | Daily FSLE classes and the optional front polygon rebuilds | `terra`, `sf`, `future` and `future.apply` |
 | `Rscript --vanilla tests/check_results.R` | Tracked files and comparisons for the 106-species run | `terra` and `digest` |
+| `Rscript --vanilla tests/check_sensitivity_results.R` | Recorded Steps 10–13, shared inputs, thresholds, omissions and paired species | `digest` |
+| `Rscript --vanilla tests/check_paper_inputs.R` | Publication sources, Figure 2 values and temporary graphics exports | `digest`, `ggplot2` and Cairo |
+
+For the optional data-prep checks, supply the [publication input directory](../docs/publication-inputs.md)
+as the only argument to `tests/check_paper_inputs.R`.
 
 ## 1. Synthetic ocean grid
 

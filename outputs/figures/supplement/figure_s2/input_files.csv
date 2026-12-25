@@ -1,0 +1,8 @@
+"path","sha256"
+"species_labels.csv","c5d99fbd0ad427097e8a35369880ae9089870f75d149e9f1cfc60cff18d464fc"
+"gear_matrix.csv","f623c17de06c318b59de187fcbb76dc7278e65295b15b9cc714216abf7991ccc"
+"outputs/tables/qc/species_exposure_qc.csv","af5a5c4c381b4d5adc99a6ca0e370d481252ac944bd5cb908433454e51788ebe"
+"scripts/pipeline/plot_figure_s2.R","41b4eb01ce9a0b0108daa683b1a894846f6d387137b7c30231a4fece9a9d4620"
+"R/recorded_inputs.R","f5fe94efce30589328797e057914484db0bb0b87ea09fc604fc17e7489321b76"
+"R/paper_inputs.R","8fcbf4c9ab46e3f8c377c4571dba012869da8755c33acaf4ed334a816aca0fad"
+"R/paper_figures.R","098f7d27673bb6bffe4abe6fc0ee4c68bbf2d84df83ad061f62e797728bbd990"

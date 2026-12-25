@@ -1,0 +1,29 @@
+Reference run: fronts-analysis-106-f0cd107 and the saved latitude comparisons.
+Order: combined, velocity and thermal fronts, each with ten latitude comparisons.
+Any exposure: at least one exposed species. High exposure: at least 24.
+All ocean area in each zone enters the denominator, including cells with zero exposure.
+Ocean-area ratio: Step 07 inside area divided by outside area in the same row.
+Exposure ratios: saved percentages or means compared inside and outside each front definition.
+The two high-exposure denominator columns retain the separately accumulated ocean areas.
+Blank polar contrasts and shares indicate an undefined result. Zero areas remain zero.
+Export: two landscape A4 pages, Cairo PDF. Areas in whole km², other measures to two decimals.
+
+R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS 27.3
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.0 grid_4.6.0     digest_0.6.39

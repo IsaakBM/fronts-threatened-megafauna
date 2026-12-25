@@ -32,6 +32,15 @@ files with:
 shasum -a 256 -c outputs/provenance/fronts-analysis-106-f0cd107/SHA256SUMS
 ```
 
+## Sensitivity analyses
+
+The [nine results tables](tables/sensitivity/fronts-sensitivity-ac74ae7/)
+come from Steps 10–13. Keep the [four pairs of input inventories and
+settings](provenance/fronts-sensitivity-ac74ae7/) with those tables.
+The [publication guide](../docs/publication-inputs.md) identifies the
+additional latitude and data-prep inputs. The analysis reads the saved
+run independently of any files under `tables/supplement/`.
+
 ## Front products and boundaries
 
 - [Velocity persistence rasters](fronts/velocity/persistence/) include the

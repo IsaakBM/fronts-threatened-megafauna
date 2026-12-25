@@ -1,0 +1,27 @@
+Reference run: fronts-analysis-106-f0cd107, species manifest and Step 06 checks.
+Workbook: roadmap_analysis_species_list_2026-12-14_gfw-normalized.xlsx
+Workbook SHA-256: b7393cbfeaab96c1d48a6a77d4c445d0b0abc9465316225a194867e979398d23
+GFW v20261019, 2016-01-01 to 2025-12-31. Effort precedes the ocean mask.
+Order: taxonomic group, then scientific name. Gear lists preserve workbook order.
+CSV: workbook and analysis AphiaIDs. PDF: analysis ID with notes for the two exceptions.
+Export: six landscape A4 pages, Cairo PDF.
+
+R version 4.6.0 (2026-04-24)
+Platform: aarch64-apple-darwin23
+Running under: macOS 27.3
+
+Matrix products: default
+BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
+LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+
+locale:
+[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+
+time zone: America/Los_Angeles
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.0 grid_4.6.0     digest_0.6.39
