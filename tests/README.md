@@ -40,7 +40,7 @@ at a corner to check eight-neighbor connectivity.
 ## 3. Full-paper results
 
 The [saved results check](check_results.R) uses the tracked files for
-`fronts-analysis-106-f0cd107`. It verifies the recorded SHA-256 hashes,
+`fronts-analysis-106-1237b03`. It verifies the recorded SHA-256 hashes,
 compares the count raster with the species QC totals and recalculates
 the paired ratios. It checks the upper-class area comparisons against
 the recorded Figure 1 breaks and the zone denominators. The original

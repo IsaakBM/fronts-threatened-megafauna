@@ -11,7 +11,7 @@
 #
 #  Inputs
 #    Step 03 front and ocean masks, Step 06 exposure counts and the saved
-#    area tables and input records for fronts-analysis-106-f0cd107.
+#    area tables and input records for fronts-analysis-106-1237b03.
 #
 #  Outputs
 #    exposure_distribution.csv, exposure_thresholds.csv, input_files.csv

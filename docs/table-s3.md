@@ -14,17 +14,17 @@ including cells with zero exposed species.
 
 **A**, Global percentages at three adjacent minimum counts and at the
 minimum obtained by weighting the global 75th percentile of positive
-cell counts by ocean area. Both weighting rules gave a cutoff of 23
+cell counts by ocean area. Both weighting rules gave a cutoff of 21
 species. Counts strictly above the cutoff enter the highest class in
 Figure 1. **B–D**, Observed and latitude-standardized comparisons for
-area with ≥24 exposed species, area with ≥1 exposed species and the
+area with ≥22 exposed species, area with ≥1 exposed species and the
 area-weighted mean number of exposed species per cell. Standardization
 assigns each band its share of global ocean area in both zones.
 **E**, Each latitude band omitted in turn, retaining the minimum of
-24 exposed species and using the ocean area in the five remaining bands.
+22 exposed species and using the ocean area in the five remaining bands.
 
 **F–J**, Global comparisons for combined fronts using a fixed minimum
-of 24 species and a second minimum defined separately for each retained
+of 22 species and a second minimum defined separately for each retained
 set of species. The latter is the first integer above the global 75th
 percentile of positive counts for that set. Rows give the full cohort
 (**F**), individual omissions yielding the lowest or highest ratio under
@@ -37,24 +37,24 @@ comparison.
 
 ## Reading the results
 
-For combined fronts, the ratio rose from 1.395 at ≥23 exposed species
-to 1.599 at ≥24 and 1.894 at ≥25. These cumulative thresholds share
+For combined fronts, the ratio rose from 1.346 at ≥21 exposed species
+to 1.539 at ≥22 and 1.719 at ≥23. These cumulative thresholds share
 cells. The full series in [Figure 2](figure-2.md) and the CSV places
 the three adjacent thresholds in context. At the highest counts, very
 little ocean area qualifies and a small outside percentage can produce
 a large ratio.
 
-At ≥24 species, the combined-front ratio was 1.589 with three latitude
-bands and 1.671 with six. It ranged from 1.420 to 1.882 across the six
-regional omissions and from 1.576 to 1.904 across all 106 individual
+At ≥22 species, the combined-front ratio was 1.558 with three latitude
+bands and 1.680 with six. It ranged from 1.442 to 1.791 across the six
+regional omissions and from 1.512 to 1.736 across all 106 individual
 species omissions. These ranges describe sensitivity to the omissions.
 They have no confidence-level interpretation.
 
 The two count columns on page 2 distinguish the number of species in the
 analysis from the largest number exposed together in any one cell. After
 omitting sharks and rays, 55 species remained and the largest count was
-18. Both areas at ≥24 were zero. The minimum based on the retained
-species was five, so the ratio of 2.425 describes a different class.
+18. Both areas at ≥22 were zero. The minimum based on the retained
+species was five, so the ratio of 2.515 describes a different class.
 [Figure S4](figure-s4.md) shows the fixed minimum for group omissions
 and the group-specific minimum for each group alone.
 

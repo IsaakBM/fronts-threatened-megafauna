@@ -36,7 +36,7 @@ verify_recorded_files <- function(paths, expected) {
 run_dir <- Sys.getenv("ROADMAP_RUN_DIR")
 if (nzchar(run_dir) && !startsWith(run_dir, "/")) stop("ROADMAP_RUN_DIR must be absolute.")
 active_run <- nzchar(run_dir)
-reference_run <- "fronts-analysis-106-f0cd107"
+reference_run <- "fronts-analysis-106-1237b03"
 run_id <- if (active_run) basename(run_dir) else reference_run
 
 file_hashes <- function(paths) {

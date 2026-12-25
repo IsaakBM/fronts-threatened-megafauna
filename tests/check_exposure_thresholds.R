@@ -72,7 +72,7 @@ run_stage <- function(script, output) {
 }
 
 tables <- "outputs/tables/main"
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
+records <- "outputs/provenance/fronts-analysis-106-1237b03"
 stopifnot(dir.create(tables, recursive = TRUE), dir.create(file.path(records, "tables"),
                                                         recursive = TRUE))
 reference <- run_stage("07_summarize_inside_outside_area.R", tables)

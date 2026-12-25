@@ -10,8 +10,8 @@
 #    the thresholds, omissions and paired species estimates used in the paper.
 #
 #  Inputs
-#    Saved summaries and run records for fronts-sensitivity-ac74ae7 and
-#    fronts-analysis-106-f0cd107. The individual maps stay on GRIT.
+#    Saved summaries and run records for fronts-sensitivity-1237b03 and
+#    fronts-analysis-106-1237b03. The individual maps stay on GRIT.
 #
 #  Outputs
 #    Report differences to the console. Read all files in place.
@@ -24,18 +24,18 @@ source("R/recorded_inputs.R")
 
 # --- 1) Verify the four stages and the files shared with the original run -----
 
-run <- "fronts-sensitivity-ac74ae7"
+run <- "fronts-sensitivity-1237b03"
 records <- file.path("outputs/provenance", run)
 tables <- file.path("outputs/tables/sensitivity", run)
 stages <- c("thresholds", "species-sensitivity", "species-fronts", "table-s3")
-revision <- "ac74ae770c9a023e1c90fd21b80de189aa311565"
+revision <- "1237b03d11ebb11a37966cbc5d31604f7da262a1"
 checks <- read.table(file.path(records, "SHA256SUMS"), colClasses = "character",
                      col.names = c("sha256", "path"))
 stopifnot(nrow(checks) == 17, !anyDuplicated(checks$path))
 verify_recorded_files(checks$path, checks$sha256)
 
-# Read only the files covered by the inventory. The regional table under
-# robustness came from a separate local run of the regional calculation.
+# Read only the files covered by the inventory. Check the regional export
+# and recompute the omissions from the corrected Step 07 areas below.
 paths <- file.path(records, stages)
 settings <- file.path(paths, "settings.txt")
 inputs <- file.path(paths, "input_files.csv")
@@ -60,7 +60,7 @@ for (i in 1:3) {
 for (name in c("exposure_distribution.csv", "input_files.csv")) {
   # Step 13 reads the Step 10 distribution and its original input record.
   path <- file.path(if (name == "input_files.csv") records else tables, stages[1], name)
-  keep <- endsWith(used[[4]]$path, file.path(run, stages[1], name))
+  keep <- endsWith(used[[4]]$path, file.path(reference_run, stages[1], name))
   verify_recorded_files(path, used[[4]]$sha256[keep])
 }
 message("PASS  Nine tables, eight run records, original masks, count raster and 106 map hashes")
@@ -98,8 +98,8 @@ for (i in seq_along(key)) {
   x <- exact[paste(exact$front_definition, exact$latitude_band) == key[i], ]
   y <- thresholds[paste(thresholds$front_definition, thresholds$latitude_band) == key[i], ]
   stopifnot(identical(x$exposed_species, 0:43), identical(y$minimum_exposed_species, 1:43),
-            identical(which(y$figure_1_upper_class), 24L),
-            agree(y$inside_to_outside_ratio[24], high[[ratio]][i]))
+            identical(which(y$figure_1_upper_class), 22L),
+            agree(y$inside_to_outside_ratio[22], high[[ratio]][i]))
   for (field in c("inside_cells", "outside_cells", "inside_area_km2", "outside_area_km2")) {
     stopifnot(agree(y[[field]], rev(cumsum(rev(x[[field]][-1])))))
   }
@@ -116,10 +116,14 @@ regional <- read_summary("table-s3", "leave_one_region_out.csv", 18)
 local <- read.csv("outputs/tables/robustness/leave_one_region_out.csv")
 stopifnot(isTRUE(all.equal(regional, local)))
 
-# The global area-weighted cutoff and both full-cohort rules retained
-# the original upper class. Compare all columns, including the polar zeros.
-for (x in list(weighted, full[full$threshold_rule == "fixed", ],
-               full[full$threshold_rule == "cohort", ])) {
+# Recover the area-weighted cutoff from the native distribution independently.
+source("R/roadmap_analysis.R")
+source("R/table_s3.R")
+stopifnot(isTRUE(all.equal(regional, leave_one_region_out(high), check.attributes = FALSE)))
+blocks <- check_exposure_distribution(exact, read.csv(original[["area"]]), high)
+rebuilt <- area_weighted_comparisons(blocks, high)
+for (field in names(weighted)[-(1:2)]) stopifnot(agree(weighted[[field]], rebuilt[[field]]))
+for (x in list(full[full$threshold_rule == "fixed", ], full[full$threshold_rule == "cohort", ])) {
   rows <- match(key, paste(x$front_definition, x$latitude_band))
   stopifnot(nrow(x) == 30, !anyNA(rows))
   for (field in names(high)[-(1:2)]) stopifnot(agree(x[[field]][rows], high[[field]]))

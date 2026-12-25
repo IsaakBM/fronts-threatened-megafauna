@@ -18,6 +18,8 @@ run_dir="$run_root/fronts-analysis-106-$(git rev-parse --short HEAD)"
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
 overlap_dir="$run_dir/overlap"
 export ROADMAP_RUN_DIR="$run_dir" ROADMAP_AQUAX_RANGE_RULE=positive
+export ROADMAP_SCRATCH_ROOT="$run_root"
+export ROADMAP_ATLAS_SHORELINE="$prep/data/basemaps/gshhg/GSHHS_c_L1.shp"
 (cd "$prep" && DRY_RUN=1 bash scripts/runners/run_species_gfw_overlap.sh --aquax-parquet-all)
 ```
 
@@ -32,7 +34,7 @@ assigned gears, then rebuild the atlas from those same maps.
 
 With `ROADMAP_RUN_DIR` unset, the downstream readers use the archived
 input inventories. A selected run requires its own stage checksums.
-Keep the original maps and publication files available until comparison.
+For historical comparisons, retain the original maps until verification.
 
 ## Step 02. Velocity persistence
 
@@ -88,7 +90,7 @@ global comparison.
 
 `high_exposure_inside_outside_by_lat_band.csv` reports the share of each
 zone's ocean area above the global 75th-percentile exposure count among
-positive ocean cells. The summary and Figure 1 use the same cutoff. For the recorded full run, Q75 was 23 and the highest class contained 24–43 species.
+positive ocean cells. The summary and Figure 1 use the same cutoff. For the recorded full run, Q75 was 21 and the highest class contained 22–43 species.
 The high-exposure table also reports the share of total high-exposure area
 inside fronts alongside the share of ocean area inside fronts.
 
@@ -140,15 +142,22 @@ DRY_RUN=1 bash scripts/runners/run_12_species_front_exposure.sh \
 DRY_RUN=1 bash scripts/runners/run_13_table_s3_sensitivity.sh "$run_dir/table-s3" "$run_dir/thresholds"
 ```
 
-After all stages finish, compare the original and corrected maps on the
-native grid. Tables report corrected minus original. The loss raster counts
-removed positive records. Step 11 uses the new full-cohort cutoff for fixed
-comparisons and retains ≥24 separately for comparisons with the original.
-The threshold curves also compare identical minima across both runs.
+The completed run stores the original-versus-corrected comparison in
+`fronts-analysis-106-1237b03/comparison/`. The tables report corrected
+minus original. The loss raster counts removed positive records. Step 11
+retains ≥24 for comparison with the original cutoff.
+
+The historical comparison requires the original 106 maps and the original
+tables. For that one comparison, use an export of revision `1237b03`
+and point `original_maps` at the original batch. The current data-prep
+directory holds the corrected maps. Routine reruns can use the full
+native review to check excluded cells directly against the sources.
 
 ```bash
-Rscript --vanilla scripts/pipeline/compare_range_rules.R \
-  "$prep/outputs/species_gfw_overlap" "$run_dir/comparison"
+baseline=$(mktemp -d)
+git archive 1237b03 | tar -x -C "$baseline"
+(cd "$baseline" && Rscript --vanilla scripts/pipeline/compare_range_rules.R \
+  "${original_maps:?set the original map directory}" "$run_dir/comparison")
 ```
 
 Generate the remaining products from this run, retaining the existing

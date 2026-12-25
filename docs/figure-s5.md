@@ -31,16 +31,16 @@ not be estimated for these species.
 
 ## Reading the comparisons
 
-Of the 103 paired species, 75 had a greater share of their range
-exposed outside fronts, 25 had a greater share exposed inside and
-three had equal shares. The median difference was −5.69 percentage
+Of the 103 paired species, 73 had a greater share of their range
+exposed outside fronts, 27 had a greater share exposed inside and
+three had equal shares. The median difference was −4.65 percentage
 points. For example, the exposed share for *Puffinus huttoni* was
 53.78% inside and 19.47% outside, a difference of +34.31 percentage
-points. For *Mobula munkiana* the shares were 23.25% and 48.59%,
-respectively, a difference of −25.34 percentage points.
+points. For *Mobula munkiana* the shares were 24.76% and 49.41%,
+respectively, a difference of −24.65 percentage points.
 
 [Figure 2](figure-2.md) compares the share of all ocean area in each
-zone where at least 24 species were exposed. Figure S5 uses each
+zone where at least 22 species were exposed. Figure S5 uses each
 species' own mapped ocean area in each zone. It applies no minimum
 species count. A concentration of multispecies exposure inside fronts
 can therefore coexist with higher exposure outside fronts for most

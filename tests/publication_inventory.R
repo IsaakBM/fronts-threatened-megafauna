@@ -7,7 +7,7 @@ verify_publication <- function(paths, hashes, archived = TRUE) {
     copy <- tempfile()
     on.exit(unlink(copy))
     for (i in which(code)) {
-      revision <- paste0("d629ca6599d3d34ecc23d1e8cf0cf1b9fd43ca6d:", paths[i])
+      revision <- paste0("1237b03d11ebb11a37966cbc5d31604f7da262a1:", paths[i])
       stopifnot(system2("git", c("show", shQuote(revision)), stdout = copy) == 0)
       verify_recorded_files(copy, hashes[i])
     }

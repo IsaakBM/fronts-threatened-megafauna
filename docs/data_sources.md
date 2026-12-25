@@ -17,7 +17,7 @@ how the maps were made.
 
 The raw GFW Parquet, normalized workbook, model files, GeoPackages and
 individual species GeoTIFFs are held outside this repository. The
-[species manifest](../outputs/provenance/fronts-analysis-106-f0cd107/exposure/species_manifest.csv)
+[species manifest](../outputs/provenance/fronts-analysis-106-1237b03/exposure/species_manifest.csv)
 identifies the range input and assigned gears for each species.
 
 ## Fronts and ocean area

@@ -36,12 +36,12 @@ rows <- match(paste(regions$front_definition, regions$latitude_band),
 stopifnot(nrow(regions) == 30, nrow(upper) == 30, !anyNA(rows), !anyDuplicated(rows),
           setequal(regions$front_definition, names(front_labels)),
           setequal(regions$latitude_band, names(band_labels)),
-          all(upper$minimum_exposed_species == 24),
+          all(upper$minimum_exposed_species == 22),
           isTRUE(all.equal(regions$inside_high_exposure_pct, upper$inside_pct[rows])),
           isTRUE(all.equal(regions$outside_high_exposure_pct, upper$outside_pct[rows])),
           isTRUE(all.equal(regions$high_exposure_ratio, upper$inside_to_outside_ratio[rows])),
-          identical(is.na(regions$high_exposure_ratio), startsWith(regions$latitude_band, "polar")))
-message("PASS  Recorded tables and Figure 2 comparisons, including undefined polar ratios")
+          identical(is.na(regions$high_exposure_ratio), regions$latitude_band == "polar_south"))
+message("PASS  Recorded tables and Figure 2 comparisons, including undefined southern polar ratios")
 
 # --- 2) Match all species to Step 12 when the data-prep checkout is present ---
 

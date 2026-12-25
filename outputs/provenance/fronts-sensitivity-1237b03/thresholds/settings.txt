@@ -1,0 +1,32 @@
+Analysis revision: 1237b03d11ebb11a37966cbc5d31604f7da262a1
+Reference run: fronts-analysis-106-1237b03
+Denominator: all ocean area within each zone and latitude band, including zero exposure.
+Distribution: exactly k exposed species. Threshold: at least k exposed species.
+Global positive ocean-cell quartile breaks: 1, 14, 17, 21, 43
+Figure 1 upper class: at least 22 exposed species.
+Ratios: inside divided by outside. An undefined ratio is blank.
+
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 26.04.1 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.2   tools_4.6.2      Rcpp_1.1.2       codetools_0.2-20
+[5] digest_0.6.39    terra_1.9-67    
+GEOS 3.14.1; GDAL 3.12.2; proj.4 9.7.1; GDAL_with_GEOS true; USE_PROJ_H true; PROJ 9.7.1

@@ -193,7 +193,7 @@ write.csv(data.frame(path = c(original$path, files), sha256 = c(original$sha256,
 writeLines(c(
   paste0("Step 06 species maps before the ocean mask, ", run_id, "."),
   "GFW v20261019, cumulative hours for assigned gears from 2016-01-01 to 2025-12-31.",
-  "Seabirds: BirdLife International (IUCN Red List). Seals: AquaX, including Current = 0.",
+  "Seabirds: BirdLife International (IUCN Red List). Seals: AquaX, Current > 0.",
   "Counts: positive cells / all mapped 0.05-degree cells before display aggregation.",
   "A-D: native grid. E-F: maximum hours per 4 x 4 block. E: enlarged positive marks.",
   "Display: longitude and latitude, aspect corrected at each central latitude.",

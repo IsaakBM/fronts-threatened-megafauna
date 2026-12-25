@@ -35,7 +35,7 @@ high <- read.csv("outputs/tables/main/high_exposure_inside_outside_by_lat_band.c
 stopifnot(
   nrow(result) == 27, nrow(regional) == 30, nrow(zones) == 40,
   all(weights$weight > 0), all(abs(tapply(weights$weight, weights$scheme, sum) - 1) < 1e-12),
-  all(is.na(regional$high_exposure_ratio) == startsWith(regional$latitude_band, "polar"))
+  all(is.na(regional$high_exposure_ratio) == (regional$latitude_band == "polar_south"))
 )
 
 # --- 2) Rebuild each comparison using only the north and south band totals ----

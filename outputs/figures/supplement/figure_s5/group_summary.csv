@@ -1,6 +1,6 @@
 "front_definition","taxonomic_group","mapped","paired","unpaired","zero_effort_in_ocean","higher_inside","higher_outside","equal","median_difference_pp","defined_ratios","taxon_label"
-"union","All species",106,103,3,4,25,75,3,-5.68656795569284,100,"All species"
-"union","Sharks & Rays",51,51,0,0,8,43,0,-6.21202492962135,51,"Sharks and rays"
+"union","All species",106,103,3,4,27,73,3,-4.65158764525584,100,"All species"
+"union","Sharks & Rays",51,51,0,0,10,41,0,-5.78654538936271,51,"Sharks and rays"
 "union","Seabirds",40,37,3,3,14,21,2,-0.53416329938825,35,"Seabirds"
 "union","Pinnipeds",7,7,0,1,2,4,1,-0.0138749907060241,6,"Pinnipeds"
 "union","Sea Turtles",4,4,0,0,0,4,0,-10.3626768130544,4,"Sea turtles"

@@ -81,7 +81,7 @@ for (rule in c("fixed", "cohort")) {
 single <- values[values$analysis == "omissions", ]
 stopifnot(nrow(single) == 212, all(table(single$member, single$threshold_rule) == 1),
           all(single$inside_to_outside_ratio > 1),
-          sum(is.na(values$inside_to_outside_ratio)) == 16)
+          sum(is.na(values$inside_to_outside_ratio)) == 10)
 message("PASS  Both rules for all five taxa, both sources and the 106 single omissions")
 
 # --- 3) Regenerate the table and protect the completed files -----------------
@@ -116,7 +116,7 @@ three_columns <- function(x) {
 bands <- names(band_labels)[5:10]
 geography <- lapply(names(front_labels), function(front) {
   x <- values[values$front_definition == front, ]
-  counts <- x[x$analysis == "threshold" & x$minimum_exposed_species %in% 23:25, ]
+  counts <- x[x$analysis == "threshold" & x$minimum_exposed_species %in% 21:23, ]
   area <- x[x$analysis == "weighted" & x$latitude_band == "global", ]
   latitude <- x[x$analysis == "standardization", ]
   regions <- x[x$analysis == "regional_omissions", ]
@@ -124,10 +124,10 @@ geography <- lapply(names(front_labels), function(front) {
                       regions[match(bands, regions$member), ]))
 })
 page_one <- do.call(cbind, geography)
-names_one <- c("≥23 species", "≥24 species (Figure 1)", "≥25 species", "≥24 (area-weighted cutoff)",
+names_one <- c("≥21 species", "≥22 species (Figure 1)", "≥23 species", "≥22 (area-weighted cutoff)",
                rep(c("Observed", "Three pooled bands", "Six hemispheric bands"), 3), band_labels[bands])
 
-limits <- c("Thalassarche carteri", "Dermochelys coriacea", "Carcharhinus limbatus")
+limits <- c("Thalassarche carteri", "Carcharhinus limbatus")
 members <- c("full All species", paste("leave_one_out", limits), key(paired),
              "group_only BirdLife", "group_only AquaX")
 selected <- function(rule) {
@@ -168,4 +168,4 @@ for (folder in c(saved, work)) {
     }
   }
 }
-message("PASS  All 315 printed entries, row labels and nine latitude weights in each PDF")
+message("PASS  All 306 printed entries, row labels and nine latitude weights in each PDF")

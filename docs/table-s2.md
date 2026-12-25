@@ -11,7 +11,7 @@ marine megafauna species, exposure occurred where its mapped range
 overlapped positive recorded fishing effort from its assigned gears
 during 2016–2025. Page 1 reports the percentage of ocean area with
 at least one exposed species, the area-weighted mean number of exposed
-species per cell and the percentage of ocean area with at least 24
+species per cell and the percentage of ocean area with at least 22
 exposed species. Each measure includes all ocean area in the corresponding
 zone, including cells with zero exposure. Page 2 gives the areas in km².
 
@@ -21,21 +21,21 @@ polar bands are delimited by 23.5° and 60° in each hemisphere. The three
 pooled bands and the six hemispheric bands cover the same ocean area.
 Ratios divide the inside value by the outside value before rounding.
 Dashes indicate undefined ratios where neither zone contained any
-area with at least 24 exposed species.
+area with at least 22 exposed species.
 
 ## Reading the table
 
-The global upper quartile was 23 species among ocean cells with positive
+The global upper quartile was 21 species among ocean cells with positive
 counts. Each cell contributed one count to that distribution. The highest
-class in Figure 1 starts at 24 and uses the same threshold throughout
+class in Figure 1 starts at 22 and uses the same threshold throughout
 [Figure 2](figure-2.md) and Table S2. All cells in this class also
 contribute to the area with at least one exposed species.
 
-For combined fronts globally, 15.99% of ocean area inside fronts and
-10.00% outside had at least 24 exposed species. The inside percentage
-was 1.60 times the outside percentage. The outside zone covered more
+For combined fronts globally, 17.97% of ocean area inside fronts and
+11.67% outside had at least 22 exposed species. The inside percentage
+was 1.54 times the outside percentage. The outside zone covered more
 ocean, so it contained more of this class in absolute terms
-(26.31 million km² outside and 15.75 million km² inside).
+(30.71 million km² outside and 17.70 million km² inside).
 
 The CSV uses `front_definition` and `latitude_band` to identify each
 comparison. The combined definition is `union`.
@@ -54,7 +54,7 @@ comparison. The combined definition is `union`.
   records its own ocean-area denominators. These agree with the area
   totals to the nearest km². The CSV keeps both sets of values. The
   share of high-exposure area inside fronts uses the total high-exposure
-  area across both zones as its denominator. In the nine polar rows,
+  area across both zones as its denominator. In the three southern polar rows,
   this share, the high-exposure ratio and its relative difference are
   blank. Both zone percentages and their percentage-point difference
   are zero.

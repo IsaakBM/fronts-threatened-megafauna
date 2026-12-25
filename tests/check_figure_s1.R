@@ -83,7 +83,7 @@ message("PASS  Changed inputs and existing destinations rejected")
 
 saved <- "outputs/figures/supplement/figure_s1"
 files <- read.csv(file.path(saved, "input_files.csv"))
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
+records <- "outputs/provenance/fronts-analysis-106-1237b03"
 inventory <- file.path(records, "figure/input_files.csv")
 checks <- read.table(file.path(records, "SHA256SUMS"), colClasses = "character")
 verify_recorded_files(inventory, checks$V1[checks$V2 == inventory])

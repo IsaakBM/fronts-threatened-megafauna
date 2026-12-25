@@ -12,16 +12,16 @@ and geographic coverage.** Ratios divide the percentage of ocean area
 with high exposure inside combined persistent fronts by the percentage
 outside both front types. Both denominators include cells with zero
 exposed species. Dashed lines mark the ratio for all 106 species
-globally (1.60). Teal indicates the fixed minimum of 24 exposed
+globally (1.54). Teal indicates the fixed minimum of 22 exposed
 species. Purple indicates the first integer above the global 75th
 percentile of positive cell counts for the retained species.
 
 (*A*) Ratios after omitting one species at a time, ranked separately
-for each rule. The 106 ratios ranged from 1.576 to 1.904 at the fixed
-minimum and from 1.371 to 1.622 at the cohort minimum of 23 or 24.
+for each rule. Both rules gave a range of 1.512 to 1.736 across
+the 106 omissions. The cohort minimum was 21 or 22 species.
 Labels identify the omitted species at each extreme. (*B*) Each
 taxonomic group omitted in turn at the fixed minimum. The dash marks
-an undefined ratio. Without sharks and rays, no cell reached 24
+an undefined ratio. Without sharks and rays, no cell reached 22
 exposed species. (*C*) Each taxonomic group analysed alone at its
 own minimum, shown in the threshold column. In B and C, ratio axes
 are logarithmic and the solid line at one indicates equal percentages.
@@ -32,15 +32,14 @@ selections and the maximum count for each.
 
 ## Reading the comparisons
 
-- **Single species.** With the fixed threshold, the ratio ranged from
-  1.576 after omitting *Thalassarche carteri* to 1.904 after omitting
-  *Dermochelys coriacea*. The cohort minimum was 23 species for 60
-  omissions and 24 for 46. The corresponding ratios ranged from 1.371
-  to 1.622. These ranges describe sensitivity to membership. They have
+- **Single species.** Under both rules, the ratio ranged from
+  1.512 after omitting *Thalassarche carteri* to 1.736 after omitting
+  *Carcharhinus limbatus*. The cohort minimum was 21 species for eight
+  omissions and 22 for 98. These ranges describe sensitivity to membership. They have
   no confidence-level interpretation.
 - **Omitting a group (B).** The four defined ratios all exceeded one.
-  The ratio was lowest without seabirds (1.40) and highest without sea
-  turtles (2.15).
+  The ratio was lowest without seabirds (1.36) and highest without sea
+  turtles (1.92).
 - **Each group alone (C).** The share of ocean area above the group's
   upper quartile was higher inside fronts for seabirds, sharks and rays,
   and sea turtles. It was lower inside for pinnipeds and cetaceans.
@@ -51,10 +50,10 @@ selections and the maximum count for each.
   seabird row in C gives the BirdLife-only result at the seabird threshold.
   The plotting script checks these matches under both rules. Taxonomy
   and source coincide in this split.
-- **Latitude bands.** The fixed-threshold ratio ranged from 1.420
-  without the southern temperate band to 1.882 without the northern
-  temperate band. Omitting a polar band changes the denominators even
-  though neither polar band contained high-exposure cells.
+- **Latitude bands.** The fixed-threshold ratio ranged from 1.442
+  without the southern polar band to 1.791 without the northern
+  temperate band. The southern polar band contributes ocean area
+  to both denominators and has zero high-exposure area.
 
 ## Source rows and checks
 

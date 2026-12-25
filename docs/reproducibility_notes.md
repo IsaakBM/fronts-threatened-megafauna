@@ -7,19 +7,22 @@ the separate Brief Report references. From the repository root, verify
 the saved files against the recorded SHA-256 checksums.
 
 ```bash
-shasum -a 256 -c outputs/provenance/fronts-analysis-106-f0cd107/SHA256SUMS
+shasum -a 256 -c outputs/provenance/fronts-analysis-106-1237b03/SHA256SUMS
 ```
 
-The [run records](../outputs/provenance/fronts-analysis-106-f0cd107/)
-describe the original GRIT run. The checkout also includes later results
-calculated from those inputs.
+The [run records](../outputs/provenance/fronts-analysis-106-1237b03/)
+document the corrected GRIT run. The analysis used revision `1237b03`
+and data-prep revision `1024f78`. It reused the saved front and ocean
+masks. Only the AquaX range rule changed.
 
-| Product | Origin |
+| Product | GRIT job |
 | --- | --- |
-| Species counts and QC, area table and full-globe Figure 1 | GRIT run `fronts-analysis-106-f0cd107` using the saved pilot masks |
-| Inside-to-outside ratios for any exposure and mean richness | Calculated locally from the copied area table, included in `7fec2a8` |
-| High-exposure area summary | Calculated locally from the verified exposure raster and pilot masks, included in `3375ebe` |
-| Cropped and simplified Figure 1 | Rendered locally with the same global breaks, included in `b3ebd3e` |
+| Species maps, full native review and atlas | 1370600, 1370601, 1370602 |
+| Exposure counts, QC and area summaries | 1370603, 1370604 |
+| Figure 1 and both variants | 1370605, 1370618 |
+| Species inputs and latitude comparisons | 1370606, 1370607 |
+| Sensitivity analyses | 1370608–1370611 |
+| Range comparison and publication exports | 1370612, 1370613 |
 
 ## 2. Check the area comparisons from the tables
 
@@ -44,9 +47,9 @@ c(inside_pct = 100 * inside, outside_pct = 100 * outside,
   ratio = inside / outside, relative_difference_pct = 100 * (inside / outside - 1))
 ```
 
-The first check returns `TRUE`. The global shares are 15.99% inside and
-10.00% outside. Using the unrounded values gives a ratio of 1.598653 and
-a relative difference of 59.87%. This checks the arithmetic. Rebuilding
+The first check returns `TRUE`. The global shares are 17.97% inside and
+11.67% outside. Using the unrounded values gives a ratio of 1.539009 and
+a relative difference of 53.90%. This checks the arithmetic. Rebuilding
 the high-exposure areas from individual cells requires the ocean and
 front masks.
 
@@ -66,11 +69,11 @@ requires the corresponding upstream data.
 
 ## 4. Identify the software environment
 
-The [exposure](../outputs/provenance/fronts-analysis-106-f0cd107/exposure/settings.txt),
-[table](../outputs/provenance/fronts-analysis-106-f0cd107/tables/settings.txt)
-and [figure](../outputs/provenance/fronts-analysis-106-f0cd107/figure/settings.txt)
-records show R 4.6.1 on Ubuntu 24.04.4, `terra` 1.9-50 and `digest` 0.6.39.
-The figure record also lists `sf` 1.1-3 and `ggplot2` 4.0.3. These versions
+The [exposure](../outputs/provenance/fronts-analysis-106-1237b03/exposure/settings.txt),
+[table](../outputs/provenance/fronts-analysis-106-1237b03/tables/settings.txt)
+and [figure](../outputs/provenance/fronts-analysis-106-1237b03/figure/settings.txt)
+records show R 4.6.2, `terra` 1.9-67 and `digest` 0.6.39.
+The figure record also lists `sf` 1.1-4 and `ggplot2` 4.0.5. These versions
 describe the recorded run. Each new stage saves its own settings and
 input inventory. Step 02 records file sizes and daily-layer counts.
 Steps 03, 06, 07 and 09 also record input hashes.

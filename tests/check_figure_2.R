@@ -67,13 +67,14 @@ source_rows <- thresholds[thresholds$front_definition == "union" &
 stopifnot(nrow(values) == 53, identical(a$minimum_exposed_species, 1:43),
           identical(a[names(a)[-1]], source_rows[names(a)[-1]]),
           all(diff(a$inside_pct) <= 0), all(diff(a$outside_pct) <= 0),
-          identical(which(source_rows$figure_1_upper_class), 24L))
+          identical(which(source_rows$figure_1_upper_class), 22L))
 
 # Check the ordering described in the legend at every integer minimum.
 # At the final count, both percentages round to zero at two decimals.
 stopifnot(identical(a$minimum_exposed_species[a$inside_pct < a$outside_pct], c(1:17, 43L)),
           identical(a$minimum_exposed_species[a$inside_pct > a$outside_pct], 18:42),
           source_rows$inside_cells[43] == 0, source_rows$outside_cells[43] == 2)
+stopifnot(round(a$inside_to_outside_ratio[24], 6) == 1.887826)
 message("PASS  Both curves at all 43 thresholds, the two final cells and the Figure 1 reference")
 
 # --- 3) Compare panels B and C directly with Step 07 before rounding ----------
@@ -86,15 +87,15 @@ stopifnot(identical(b$latitude_band, bands), all(b$front_definition == "union"),
 pairs <- rbind(b, c_front)
 rows <- match(paste(pairs$front_definition, pairs$latitude_band),
               paste(high$front_definition, high$latitude_band))
-polar <- startsWith(pairs$latitude_band, "polar")
-stopifnot(!anyNA(rows), all(pairs$minimum_exposed_species == 24),
+polar <- pairs$latitude_band == "polar_south"
+stopifnot(!anyNA(rows), all(pairs$minimum_exposed_species == 22),
           identical(pairs$inside_pct, high$inside_ocean_area_high_exposure_pct[rows]),
           identical(pairs$outside_pct, high$outside_ocean_area_high_exposure_pct[rows]),
           identical(pairs$inside_to_outside_ratio, high$high_exposure_inside_to_outside_ratio[rows]),
           identical(is.na(pairs$inside_to_outside_ratio), polar),
           all(pairs$inside_pct[polar] == 0), all(pairs$outside_pct[polar] == 0))
 global <- values[values$front_definition == "union" & values$latitude_band == "global" &
-                 values$minimum_exposed_species == 24, ]
-stopifnot(nrow(global) == 3, all(round(global$inside_pct, 2) == 15.99),
-          all(round(global$outside_pct, 2) == 10), all(round(global$inside_to_outside_ratio, 6) == 1.598653))
-message("PASS  Seven latitude rows, three front definitions and undefined polar ratios")
+                 values$minimum_exposed_species == 22, ]
+stopifnot(nrow(global) == 3, all(round(global$inside_pct, 2) == 17.97),
+          all(round(global$outside_pct, 2) == 11.67), all(round(global$inside_to_outside_ratio, 6) == 1.539009))
+message("PASS  Seven latitude rows, three front definitions and undefined southern polar ratios")

@@ -1,7 +1,7 @@
 # Inputs and plotting conventions for the paper
 
 Use the [manuscript crosswalk](manuscript_crosswalk.md) to select the
-inputs for each item. The main checkout holds the two GRIT runs and
+inputs for each item. The main checkout holds the GRIT outputs, including
 the latitude comparisons. Data-prep holds the original workbook, atlas
 and reviews. Keep finalized figures and tables in the main checkout.
 
@@ -16,10 +16,10 @@ Rscript --vanilla tests/check_sensitivity_results.R
 Rscript --vanilla tests/check_paper_inputs.R
 ```
 
-The [GRIT records](../outputs/provenance/fronts-sensitivity-ac74ae7/)
+The [GRIT records](../outputs/provenance/fronts-sensitivity-1237b03/)
 identify the original jobs, hashes and session information. The
 [latitude inventory](../config/latitude-inputs.sha256) covers the
-local comparisons. These checks can run without GRIT.
+latitude comparisons. These checks can run without GRIT.
 
 To include the workbook labels and examples, run the following in
 the data-prep checkout with the original workbook and reviews available.
@@ -65,11 +65,11 @@ the same 40 species. Keep the 66 other mapped species under AquaX.
 
 | Panel | Rows | Quantity |
 | --- | --- | --- |
-| A | `thresholds`, combined fronts (`union`), `global` | Plot `inside_pct` and `outside_pct` at each minimum count from 1 to 43. Mark the Figure 1 upper class at 24. |
-| B | `regions`, `union`, global plus the six hemispheric bands | Pair the percentages of ocean area with at least 24 exposed species. Show the ratio where defined. |
+| A | `thresholds`, combined fronts (`union`), `global` | Plot `inside_pct` and `outside_pct` at each minimum count from 1 to 43. Mark the Figure 1 upper class at 22. |
+| B | `regions`, `union`, global plus the six hemispheric bands | Pair the percentages of ocean area with at least 22 exposed species. Show the ratio where defined. |
 | C | `regions`, `global`, all three front definitions | Use the same two percentages and each front's own outside zone. |
 
-Keep zero-exposure ocean in the denominator. For the polar bands both
+Keep zero-exposure ocean in the denominator. For the southern polar band both
 percentages are zero and the ratio is undefined. The successive thresholds
 share cells. Plot area percentages so that the small area near the largest
 counts remains apparent. Retain full precision until formatting labels.
@@ -80,7 +80,7 @@ in percentage points. A species with measured zeros on both sides has
 a defined difference and an undefined ratio. Report unpaired ranges
 separately. Keep all four zero-effort maps in the analysis.
 
-Figure S1 requires the [recorded GRIT masks and outlines](../outputs/provenance/fronts-analysis-106-f0cd107/figure/input_files.csv).
+Figure S1 requires the [recorded GRIT masks and outlines](../outputs/provenance/fronts-analysis-106-1237b03/figure/input_files.csv).
 The regional review and atlas use maximum effort within projected
 display pixels. Use the six native-grid examples for cell annotations.
 Revising the maps may require the original spatial products on GRIT.

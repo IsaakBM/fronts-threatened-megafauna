@@ -2,7 +2,7 @@
 
 ## Full paper
 
-The local manuscript assets come from GRIT run `fronts-analysis-106-f0cd107`.
+The local manuscript assets come from GRIT run `fronts-analysis-106-1237b03`.
 The run used the verified pilot front and ocean masks, and the species maps
 from the data-prep working batch.
 
@@ -14,29 +14,28 @@ from the data-prep working batch.
 | Regional results | [Area summary](tables/main/area_stats_inside_outside_by_lat_band.csv) and [inside-to-outside ratios](tables/main/inside_outside_exposure_ratio_summary.csv) |
 | Species checks | [Exposure QC](tables/qc/species_exposure_qc.csv) |
 | Gridded counts | [Exposure GeoTIFF](exposure/species_exposure.tif) |
-| Run records | [Input inventories, settings, manifest, and checksums](provenance/fronts-analysis-106-f0cd107/) |
+| Run records | [Input inventories, settings, manifest, and checksums](provenance/fronts-analysis-106-1237b03/) |
 
-The ratio report was generated locally from the copied production area table.
-The high-exposure summary was calculated locally using the verified production
-raster and the same pilot masks. High-exposure cells have species counts above
+Step 07 generated the ratios using the corrected exposure raster and the
+same front and ocean masks. High-exposure cells have species counts above
 the global 75th percentile among positive-exposure ocean cells. This is the
-highest Figure 1 class (24–43 species in the 106-species results). In the
-`union` / `global` row, high exposure covers 16.0% of ocean area inside
-persistent fronts and 10.0% outside, a 1.60-fold ratio.
-Both alternate maps were rendered locally using the same verified inputs and
+highest Figure 1 class (22–43 species in the 106-species results). In the
+`union` / `global` row, high exposure covers 18.0% of ocean area inside
+persistent fronts and 11.7% outside, a 1.54-fold ratio.
+GRIT rendered both alternate maps using the same verified inputs and
 global legend breaks as the full-globe figure.
 From the repository root, verify the manuscript copies and front reference
 files with:
 
 ```bash
-shasum -a 256 -c outputs/provenance/fronts-analysis-106-f0cd107/SHA256SUMS
+shasum -a 256 -c outputs/provenance/fronts-analysis-106-1237b03/SHA256SUMS
 ```
 
 ## Sensitivity analyses
 
-The [nine results tables](tables/sensitivity/fronts-sensitivity-ac74ae7/)
+The [nine results tables](tables/sensitivity/fronts-sensitivity-1237b03/)
 come from Steps 10–13. Keep the [four pairs of input inventories and
-settings](provenance/fronts-sensitivity-ac74ae7/) with those tables.
+settings](provenance/fronts-sensitivity-1237b03/) with those tables.
 The [publication guide](../docs/publication-inputs.md) identifies the
 additional latitude and data-prep inputs. The analysis reads the saved
 run independently of any files under `tables/supplement/`.

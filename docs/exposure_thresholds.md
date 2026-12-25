@@ -2,8 +2,18 @@
 
 Does the contrast inside and outside persistent fronts extend across
 the exposure distribution? [Step 10](../scripts/pipeline/10_exposure_thresholds.R)
-uses the original 106-species count raster and the same ocean and front
+uses the corrected 106-species count raster and the same ocean and front
 masks as Step 07. It leaves the Figure 1 classes unchanged.
+
+The full run uses ≥22 species, giving 17.97% inside and 11.67% outside
+combined fronts (ratio 1.539). To isolate the change in range rule, hold
+the previous minimum of 24 fixed. The table below uses the same ocean
+and front masks for both runs.
+
+| AquaX range at ≥24 exposed species | Inside | Outside | Ratio |
+| --- | ---: | ---: | ---: |
+| All nonmissing scores (analysis checkout at `1237b03`) | 15.99% | 10.00% | 1.599 |
+| Positive scores only | 14.99% | 7.94% | 1.888 |
 
 ## 1. Compare exact counts and cumulative areas
 
@@ -28,8 +38,8 @@ ratio near the upper end of the distribution.
 
 Threshold one recovers the area with any exposure. The Figure 1 upper
 class starts strictly above the global 75th percentile among positive
-ocean cells. The recorded cutoff is 23, so the row flagged
-`figure_1_upper_class` starts at 24. Compare 23, 24 and 25 as adjacent
+ocean cells. The recorded cutoff is 21, so the row flagged
+`figure_1_upper_class` starts at 22. Compare 21, 22 and 23 as adjacent
 thresholds and report them in the context of the complete curve.
 Successive thresholds include many of the same cells.
 
@@ -64,7 +74,7 @@ output directory. This example creates a unique destination.
 ```sh
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
-exposure_dir="$run_root/fronts-analysis-106-f0cd107/exposure"
+exposure_dir="$run_root/fronts-analysis-106-1237b03/exposure"
 outdir=$(mktemp -d "$run_root/exposure-thresholds.XXXXXX")
 Rscript --vanilla scripts/pipeline/10_exposure_thresholds.R \
   "$outdir" "$front_dir" "$exposure_dir"
@@ -72,8 +82,8 @@ Rscript --vanilla scripts/pipeline/10_exposure_thresholds.R \
 
 Before writing the two tables, Step 10 checks cell counts, area denominators,
 any-exposure areas, species-area totals and the Figure 1 upper class for
-every region and front definition. The recorded global union ratio at 24
-is 1.598653. This is the reference for the full run. The other thresholds
+every region and front definition. The recorded global union ratio at 22
+is 1.539009. This is the reference for the full run. The other thresholds
 await the original masks. The script also writes `input_files.csv` and
 `settings.txt` with input checksums, quartile breaks and software versions.
 
@@ -83,7 +93,7 @@ output directory as `outdir` in R.
 ```r
 thresholds <- read.csv(file.path(outdir, "exposure_thresholds.csv"))
 subset(thresholds, front_definition == "union" & latitude_band == "global" &
-         minimum_exposed_species %in% 23:25,
+         minimum_exposed_species %in% 21:23,
        select = c(minimum_exposed_species, inside_pct, outside_pct,
                   difference_pp, inside_to_outside_ratio))
 ```

@@ -58,7 +58,7 @@ message("PASS  Recorded and regenerated figure data, input hashes and overwrite 
 paths <- paper_inputs()
 values <- read.csv(file.path(saved, "figure_s4_data.csv"))
 stopifnot(nrow(values) == 230, all(values$front_definition == "union"),
-          all(values$minimum_high_exposure_species[values$threshold_rule == "fixed"] == 24))
+          all(values$minimum_high_exposure_species[values$threshold_rule == "fixed"] == 22))
 rows <- values[values$panel != "D", ]
 fields <- setdiff(names(rows), c("panel", "rank"))
 original <- do.call(rbind, lapply(paths[c("full", "omissions", "groups")], function(path) {
@@ -72,7 +72,7 @@ stopifnot(nrow(original) == 234, nrow(rows) == 224, !anyNA(index), !anyDuplicate
 for (field in fields) stopifnot(identical(rows[[field]], original[[field]][index]))
 reference <- rows[rows$panel == "Reference", ]
 stopifnot(nrow(reference) == 2, all(reference$n_species == 106),
-          all(round(reference$high_exposure_inside_to_outside_ratio, 6) == 1.598653))
+          all(round(reference$high_exposure_inside_to_outside_ratio, 6) == 1.539009))
 message("PASS  Both reference rows and all 222 plotted Step 11 sensitivity rows")
 
 # --- 3) Check both independently ranked series and their named endpoints ------
@@ -83,14 +83,11 @@ for (rule in c("fixed", "cohort")) {
   ratios <- x$high_exposure_inside_to_outside_ratio
   stopifnot(identical(x$rank, 1:106), !anyDuplicated(x$member), all(x$n_species == 105),
             all(diff(ratios) >= 0), all(ratios > 1), x$member[1] == "Thalassarche carteri")
-  if (rule == "fixed") {
-    stopifnot(x$member[106] == "Dermochelys coriacea",
-              identical(round(range(ratios), 3), c(1.576, 1.904)))
-  } else {
-    stopifnot(x$member[106] == "Carcharhinus limbatus",
-              identical(round(range(ratios), 3), c(1.371, 1.622)),
-              sum(x$minimum_high_exposure_species == 23) == 60,
-              sum(x$minimum_high_exposure_species == 24) == 46)
+  stopifnot(x$member[106] == "Carcharhinus limbatus",
+            identical(round(range(ratios), 3), c(1.512, 1.736)))
+  if (rule == "cohort") {
+    stopifnot(sum(x$minimum_high_exposure_species == 21) == 8,
+              sum(x$minimum_high_exposure_species == 22) == 98)
   }
 }
 message("PASS  Both omission ranges, thresholds, ranks and species labels")
@@ -102,7 +99,7 @@ c_only <- rows[rows$panel == "C", ]
 stopifnot(nrow(b) == 5, nrow(c_only) == 5, identical(b$member, c_only$member),
           all(b$comparison == "omit_group"), all(b$threshold_rule == "fixed"),
           all(c_only$comparison == "group_only"), all(c_only$threshold_rule == "cohort"),
-          identical(c_only$minimum_high_exposure_species, c(20L, 5L, 2L, 3L, 2L)),
+          identical(c_only$minimum_high_exposure_species, c(19L, 5L, 2L, 3L, 2L)),
           all(b$n_species + c_only$n_species == 106))
 missing <- rows[is.na(rows$high_exposure_inside_to_outside_ratio), ]
 stopifnot(nrow(missing) == 1, all(missing$threshold_rule == "fixed"),
@@ -122,7 +119,7 @@ bands <- bands[bands$front_definition == "union", ]
 index <- match(d$member, bands$omitted_region)
 stopifnot(nrow(d) == 6, !anyNA(index), !anyDuplicated(index),
           all(d$threshold_rule == "fixed"), all(is.na(d$maximum_exposed_species)),
-          identical(round(range(d$high_exposure_inside_to_outside_ratio), 3), c(1.420, 1.882)))
+          identical(round(range(d$high_exposure_inside_to_outside_ratio), 3), c(1.442, 1.791)))
 for (field in intersect(names(bands), names(d))) {
   stopifnot(identical(d[[field]], bands[[field]][index]))
 }

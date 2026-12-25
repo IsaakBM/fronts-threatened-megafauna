@@ -16,8 +16,8 @@ of all mapped cells before applying the ocean mask.
 drifting and set longlines (3,859 of 5,003). (*C*) Japanese murrelet,
 fixed gear and driftnets (3,148 of 38,262). (*D*) Craveri’s murrelet,
 other fishing (0 of 27,916). (*E*) Hawaiian monk seal, fixed gear
-(57 of 1,590,700). (*F*) Mediterranean monk seal, set gillnets,
-trawlers, drifting longlines and set longlines (529,796 of 705,274).
+(51 of 651,197). (*F*) Mediterranean monk seal, set gillnets,
+trawlers, drifting longlines and set longlines (384,812 of 529,987).
 
 Yellow to red indicates increasing hours on a common logarithmic
 scale. Blue indicates zero recorded hours in the range, including
@@ -25,8 +25,8 @@ cells with no records for the assigned gears. White indicates water
 outside the mapped range. Panels A–D show individual cells. Panels
 E and F show the maximum cell value in each 4 × 4 block, with positive
 locations enlarged in E. BirdLife International (IUCN Red List)
-supplied seabird ranges. The AquaX footprints for both seals include
-all cells with non-missing suitability, including zero.
+supplied seabird ranges. Both seal ranges use AquaX cells with
+`Current > 0`.
 
 ## Reading the maps
 
@@ -38,8 +38,7 @@ It does not mask coastal cells in the species maps.
 The counts describe potential spatial exposure to the assigned gears.
 They give neither the area of the range nor the number of encounters.
 The two zero-effort examples remain in the 106-species analysis.
-The wide AquaX footprints in E and F reflect the original rule for
-`Current`. They should not be interpreted as confirmed occupancy.
+A positive AquaX suitability score in E or F does not confirm occupancy.
 Figure 2 reports the separate comparison inside and outside fronts.
 
 ## Reproduce and verify
@@ -72,4 +71,6 @@ Rscript --vanilla tests/check_figure_s3.R
 
 The [input inventory](../outputs/figures/supplement/figure_s3/input_files.csv)
 records the file paths and checksums. The [settings](../outputs/figures/supplement/figure_s3/settings.txt)
-record the display choices and software versions.
+record the display choices and software versions. The seal range label in
+these settings was corrected after export. The original plotting script
+used the positive-only maps but carried over the earlier range description.

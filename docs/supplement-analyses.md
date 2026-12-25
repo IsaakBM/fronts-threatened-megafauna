@@ -58,27 +58,27 @@ hemispheric latitude bands from Step 07, with boundaries at 0°, 23.5°
 and 60° in each hemisphere. For each omission, sum high-exposure area and
 total ocean area in the five retained bands separately for each zone.
 Calculate the two percentages and divide the inside percentage by the
-outside percentage. The original cutoff stays fixed at 24 or more
+outside percentage. The original cutoff stays fixed at 22 or more
 exposed species. This isolates changes in geographic composition.
 
 The [18 recorded comparisons](../outputs/tables/robustness/leave_one_region_out.csv)
 use the [saved high-exposure areas](../outputs/tables/main/high_exposure_inside_outside_by_lat_band.csv).
-The union ratio is 1.599 with all regions included. The range below
+The union ratio is 1.539 with all regions included. The range below
 describes sensitivity to individual omissions and has no confidence-level
 interpretation.
 
 | Omitted band | Union ratio | Velocity ratio | Thermal ratio |
 | --- | ---: | ---: | ---: |
-| Northern tropics | 1.696 | 2.629 | 1.089 |
-| Southern tropics | 1.548 | 2.432 | 1.015 |
-| Northern temperate | 1.882 | 2.745 | 1.290 |
-| Southern temperate | 1.420 | 1.710 | 1.047 |
-| Northern polar | 1.534 | 2.342 | 1.026 |
-| Southern polar | 1.497 | 2.291 | 1.006 |
+| Northern tropics | 1.640 | 2.472 | 1.087 |
+| Southern tropics | 1.459 | 2.263 | 0.990 |
+| Northern temperate | 1.791 | 2.540 | 1.273 |
+| Southern temperate | 1.469 | 1.778 | 1.079 |
+| Northern polar | 1.476 | 2.211 | 1.013 |
+| Southern polar | 1.442 | 2.164 | 0.993 |
 
-Omitting the southern temperate band gives the lowest union ratio.
-Omitting the northern temperate band gives the highest. Each polar band
-has zero qualifying area, but omitting it still changes the ocean-area
+Omitting the southern polar band gives the lowest union ratio.
+Omitting the northern temperate band gives the highest. The southern
+polar band has zero qualifying area, but omitting it changes the ocean-area
 denominators. These comparisons assess broad geographic influence and
 leave spatial dependence within bands unresolved.
 
@@ -135,7 +135,7 @@ source "$HOME/roadmap-phase3c-fc15f4e/activate.sh"
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 prep=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
-exposure_dir="$run_root/fronts-analysis-106-f0cd107/exposure"
+exposure_dir="$run_root/fronts-analysis-106-1237b03/exposure"
 overlap_dir="$prep/outputs/species_gfw_overlap"
 metadata_dir="$prep/outputs/sensitivity_inputs"
 run_dir="$run_root/fronts-sensitivity-$(git rev-parse --short HEAD)"

@@ -20,7 +20,7 @@ maps use the Robinson projection centred on 0° longitude.
 ## Check the four footprints
 
 The [plotting script](../scripts/pipeline/plot_figure_s1.R) reads the
-[Figure 1 mask and land records](../outputs/provenance/fronts-analysis-106-f0cd107/figure/input_files.csv).
+[Figure 1 mask and land records](../outputs/provenance/fronts-analysis-106-1237b03/figure/input_files.csv).
 The [grid check](../R/front_overlap.R) confirms the union, then compares
 cell counts and ocean areas for four classes in each of ten latitude
 summaries with the [recorded partition](../outputs/tables/robustness/front_overlap_by_latitude.csv).

@@ -32,7 +32,7 @@ paper_inputs <- function(include_species = FALSE,
     latitude <- file.path(root, "robustness")
     qc <- file.path(root, "exposure/species_exposure_qc.csv")
   } else {
-    run <- "fronts-sensitivity-ac74ae7"
+    run <- "fronts-sensitivity-1237b03"
     reference <- file.path("outputs/provenance", reference_run, "SHA256SUMS")
     sensitivity <- file.path("outputs/provenance", run, "SHA256SUMS")
     checks <- do.call(rbind, lapply(c(reference, sensitivity, "config/latitude-inputs.sha256"),

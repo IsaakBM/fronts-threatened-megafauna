@@ -8,7 +8,7 @@ uses the union of persistent fronts across the global ocean.
 ## 1. Define the comparisons
 
 All comparisons begin with the 106 mapped species in
-`fronts-analysis-106-f0cd107`. The four maps with zero positive effort
+`fronts-analysis-106-1237b03`. The four maps with zero positive effort
 remain in the cohort. Omitting any of them should leave the areas unchanged.
 The Australian sea lion has a pending range and no map to omit.
 
@@ -28,10 +28,10 @@ These comparisons cannot separate range source from taxonomy.
 
 ## 2. Interpret the two thresholds
 
-- **Fixed** uses at least 24 exposed species throughout. This answers how
+- **Fixed** uses at least 22 exposed species throughout. This answers how
   much of the original Figure 1 upper class remains. For a single omission,
-  only cells originally containing exactly 24 exposed species can leave
-  that class. A group with fewer than 24 species has zero qualifying area.
+  only cells originally containing exactly 22 exposed species can leave
+  that class. A group with fewer than 22 species has zero qualifying area.
 - **Cohort** recalculates the 75th percentile of positive ocean-cell counts
   globally for the selected maps. Each positive cell counts once. The
   threshold is the first integer strictly above that percentile. Ties stay
@@ -87,7 +87,7 @@ empty output directory. The example below uses the reviewed batch.
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 prep=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
-exposure_dir="$run_root/fronts-analysis-106-f0cd107/exposure"
+exposure_dir="$run_root/fronts-analysis-106-1237b03/exposure"
 overlap_dir="$prep/outputs/species_gfw_overlap"
 metadata_dir="$prep/outputs/sensitivity_inputs"
 outdir=$(mktemp -d "$run_root/species-sensitivity.XXXXXX")
@@ -106,7 +106,7 @@ combinations. This allows pooling without saving additional count rasters.
 Before writing any comparisons, the script checks map hashes, the Step 06
 species counts and the Step 07 area percentages, mean richness and upper
 class for all 30 front and region pairs. The recorded full-cohort global
-union ratio is 1.598653. The original maps and masks are needed to
+union ratio is 1.539009. The original maps and masks are needed to
 estimate the effect of each omission.
 
 ## 5. Read the results

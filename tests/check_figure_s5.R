@@ -74,9 +74,9 @@ for (i in seq_len(nrow(groups))) {
             isTRUE(all.equal(median(difference), group$median_difference_pp)))
   if (i > 1) stopifnot(all(diff(difference) >= 0))
 }
-stopifnot(groups$higher_outside[1] == 75, groups$higher_inside[1] == 25, groups$equal[1] == 3,
-          round(groups$median_difference_pp[1], 2) == -5.69)
-message("PASS  Group order, signs, medians and the 75 outside, 25 inside and three equal pairs")
+stopifnot(groups$higher_outside[1] == 73, groups$higher_inside[1] == 27, groups$equal[1] == 3,
+          round(groups$median_difference_pp[1], 2) == -4.65)
+message("PASS  Group order, signs, medians and the 73 outside, 27 inside and three equal pairs")
 
 # --- 3) Keep measured zeros distinct from missing area in panel C ------------
 

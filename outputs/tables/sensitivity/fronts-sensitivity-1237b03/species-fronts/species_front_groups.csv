@@ -1,0 +1,19 @@
+"front_definition","taxonomic_group","mapped","paired","unpaired","zero_effort_in_ocean","higher_inside","higher_outside","equal","median_difference_pp","defined_ratios"
+"union","All species",106,103,3,4,27,73,3,-4.65158764525584,100
+"union","Seabirds",40,37,3,3,14,21,2,-0.53416329938825,35
+"union","Sharks & Rays",51,51,0,0,10,41,0,-5.78654538936271,51
+"union","Pinnipeds",7,7,0,1,2,4,1,-0.0138749907060241,6
+"union","Sea Turtles",4,4,0,0,0,4,0,-10.3626768130544,4
+"union","Cetacean",4,4,0,0,1,3,0,-0.642781665708141,4
+"velocity","All species",106,100,6,4,24,74,2,-3.52098667414767,98
+"velocity","Seabirds",40,34,6,3,11,22,1,-1.66264929827856,33
+"velocity","Sharks & Rays",51,51,0,0,13,38,0,-4.06957483507657,51
+"velocity","Pinnipeds",7,7,0,1,0,6,1,-0.571739469653234,6
+"velocity","Sea Turtles",4,4,0,0,0,4,0,-5.24584290565046,4
+"velocity","Cetacean",4,4,0,0,0,4,0,-1.5138487054934,4
+"thermal","All species",106,100,6,4,33,64,3,-3.84999396631836,97
+"thermal","Seabirds",40,36,4,3,13,21,2,-1.69483942934102,34
+"thermal","Sharks & Rays",51,49,2,0,16,33,0,-5.08050548810297,49
+"thermal","Pinnipeds",7,7,0,1,2,4,1,-0.0116515475958334,6
+"thermal","Sea Turtles",4,4,0,0,1,3,0,-5.3346376602387,4
+"thermal","Cetacean",4,4,0,0,1,3,0,-0.535598140687914,4

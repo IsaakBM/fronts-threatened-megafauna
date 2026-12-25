@@ -114,8 +114,11 @@ compare_run <- function(args) {
     stop("Set ROADMAP_RUN_DIR and supply the original overlap directory and a new comparison directory.")
   }
   before <- paper_inputs(archived = TRUE)
-  after <- paper_inputs(TRUE)
   old <- read.csv(before["qc"])
+  if (any(old$aquax_range_rule == "positive", na.rm = TRUE)) {
+    stop("Run the historical comparison from analysis revision 1237b03 with the original maps.")
+  }
+  after <- paper_inputs(TRUE)
   new <- read.csv(after["qc"])
   files <- old$output_filename
   stopifnot(length(files) == 106, identical(files, new$output_filename),

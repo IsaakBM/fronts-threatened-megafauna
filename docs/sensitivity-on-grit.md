@@ -33,7 +33,7 @@ the recorded results and run the two sensitivity analyses on synthetic grids.
 run_root=/home/sandbox-sparc/fronts-threatened-megafauna-data/runs
 prep=/home/sandbox-sparc/fronts-threatened-megafauna-data-prep
 front_dir="$run_root/fronts-analysis-pilot-acfe337/fronts"
-exposure_dir="$run_root/fronts-analysis-106-f0cd107/exposure"
+exposure_dir="$run_root/fronts-analysis-106-1237b03/exposure"
 overlap_dir="$prep/outputs/species_gfw_overlap"
 metadata_dir="$prep/outputs/sensitivity_inputs"
 run_dir="$run_root/fronts-sensitivity-$(git rev-parse --short HEAD)"
@@ -41,7 +41,7 @@ run_dir="$run_root/fronts-sensitivity-$(git rev-parse --short HEAD)"
 
 The original masks came from the pilot. The exposure raster came from
 the 106-species run. Keep the original `species_gfw_overlap` directory for
-Step 11. The [run records](../outputs/provenance/fronts-analysis-106-f0cd107/)
+Step 11. The [run records](../outputs/provenance/fronts-analysis-106-1237b03/)
 identify the expected files and checksums.
 
 Choose an unused `run_dir` suffix when repeating a revision. Leave the
@@ -111,8 +111,8 @@ the results.
 | `species-sensitivity/` | `species_leave_one_out.csv` | 6,360 |
 | `species-sensitivity/` | `group_sensitivity.csv` | 840 |
 
-For the global union, the Step 10 row at 24 species and the Step 11 fixed
+For the global union, the Step 10 row at 22 species and the Step 11 fixed
 full-cohort row should both reproduce the recorded inside-to-outside ratio
-of 1.598653. The Step 11 omissions of the four zero-effort species should
+of 1.539009. The Step 11 omissions of the four zero-effort species should
 leave high-exposure areas unchanged. Keep the results separate from the
 original run and manuscript tables.

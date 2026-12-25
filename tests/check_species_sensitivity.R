@@ -25,7 +25,7 @@
 
 root <- getwd()
 work <- tempfile("roadmap-species-")
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
+records <- "outputs/provenance/fronts-analysis-106-1237b03"
 tables <- "outputs/tables/main"
 dirs <- c("R", "config", "metadata", "maps", "results", tables, "outputs/tables/qc",
           file.path(records, "tables"), file.path(records, "exposure"))

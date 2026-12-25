@@ -10,7 +10,7 @@
 #    inside and outside zones the same distribution of ocean area by latitude.
 #
 #  Inputs
-#    The three saved area and exposure tables for fronts-analysis-106-f0cd107
+#    The three saved area and exposure tables for fronts-analysis-106-1237b03
 #    and their recorded checksums. This step runs locally without rasters.
 #
 #  Outputs
@@ -121,7 +121,7 @@ weights <- do.call(rbind, lapply(names(schemes), function(scheme) {
 # --- 4) Standardize the two zones separately before taking their ratio --------
 
 # The observed comparison uses the two published global values. For
-# standardization, retain the polar bands, including their zero shares.
+# standardization, retain polar bands even when a share is zero.
 # A weighted average of the band ratios would discard those bands.
 metrics <- c("high_exposure_pct", "any_exposure_pct", "mean_exposed_species")
 standardized <- do.call(rbind, lapply(fronts, function(front) {

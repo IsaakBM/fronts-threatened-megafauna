@@ -1,29 +1,32 @@
-Reference run: fronts-analysis-106-f0cd107 and the saved latitude comparisons.
+Reference run: fronts-analysis-106-1237b03 and the saved latitude comparisons.
 Order: combined, velocity and thermal fronts, each with ten latitude comparisons.
-Any exposure: at least one exposed species. High exposure: at least 24.
+Any exposure: at least one exposed species. High exposure: at least 22.
 All ocean area in each zone enters the denominator, including cells with zero exposure.
 Ocean-area ratio: Step 07 inside area divided by outside area in the same row.
 Exposure ratios: saved percentages or means compared inside and outside each front definition.
 The two high-exposure denominator columns retain the separately accumulated ocean areas.
-Blank polar contrasts and shares indicate an undefined result. Zero areas remain zero.
+Blank contrasts and shares indicate an undefined result. Zero areas remain zero.
 Export: two landscape A4 pages, Cairo PDF. Areas in whole km², other measures to two decimals.
 
-R version 4.6.0 (2026-04-24)
-Platform: aarch64-apple-darwin23
-Running under: macOS 27.3
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 26.04.1 LTS
 
 Matrix products: default
-BLAS:   /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRblas.0.dylib
-LAPACK: /Library/Frameworks/R.framework/Versions/4.6/Resources/lib/libRlapack.dylib;  LAPACK version 3.12.1
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
 
 locale:
-[1] C.UTF-8/C.UTF-8/C.UTF-8/C/C.UTF-8/C.UTF-8
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C
 
-time zone: America/Los_Angeles
-tzcode source: internal
+time zone: Etc/UTC
+tzcode source: system (glibc)
 
 attached base packages:
 [1] stats     graphics  grDevices utils     datasets  methods   base
 
 loaded via a namespace (and not attached):
-[1] compiler_4.6.0 grid_4.6.0     digest_0.6.39
+[1] compiler_4.6.2 grid_4.6.2     digest_0.6.39

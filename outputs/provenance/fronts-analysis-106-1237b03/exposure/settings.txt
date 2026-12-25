@@ -1,0 +1,33 @@
+Analysis revision: 1237b03d11ebb11a37966cbc5d31604f7da262a1
+Cohort: --all
+AquaX Current range rule: positive
+Completed maps selected: 106
+Pending species: Neophoca cinerea
+Data-prep checkout revision: 1024f78694062d60b753f407bf8f2296c806748d
+GFW: v20261019 2016-01-01 through 2025-12-31
+Exposure: summed assigned-gear fishing hours strictly greater than zero.
+
+R version 4.6.2 (2026-10-29)
+Platform: x86_64-pc-linux-gnu
+Running under: Ubuntu 26.04.1 LTS
+
+Matrix products: default
+BLAS:   /usr/lib/x86_64-linux-gnu/openblas-pthread/libblas.so.3 
+LAPACK: /usr/lib/x86_64-linux-gnu/openblas-pthread/libopenblasp-r0.3.32.so;  LAPACK version 3.12.0
+
+locale:
+ [1] LC_CTYPE=C.UTF-8       LC_NUMERIC=C           LC_TIME=C.UTF-8       
+ [4] LC_COLLATE=C.UTF-8     LC_MONETARY=C.UTF-8    LC_MESSAGES=C.UTF-8   
+ [7] LC_PAPER=C.UTF-8       LC_NAME=C              LC_ADDRESS=C          
+[10] LC_TELEPHONE=C         LC_MEASUREMENT=C.UTF-8 LC_IDENTIFICATION=C   
+
+time zone: Etc/UTC
+tzcode source: system (glibc)
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+loaded via a namespace (and not attached):
+[1] compiler_4.6.2   tools_4.6.2      Rcpp_1.1.2       codetools_0.2-20
+[5] digest_0.6.39    terra_1.9-67    
+GEOS 3.14.1; GDAL 3.12.2; proj.4 9.7.1; GDAL_with_GEOS true; USE_PROJ_H true; PROJ 9.7.1

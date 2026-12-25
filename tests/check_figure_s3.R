@@ -82,10 +82,12 @@ message("PASS  Six native-grid examples, assigned gears, species labels and Step
 
 # --- 4) Check the recorded spatial inputs, scripts and both exports -----------
 
-records <- "outputs/provenance/fronts-analysis-106-f0cd107"
+records <- "outputs/provenance/fronts-analysis-106-1237b03"
 original <- rbind(read.csv(file.path(records, "exposure/input_files.csv")),
                   read.csv(file.path(records, "figure/input_files.csv")))
 index <- match(c(examples$output_filename, "land.rds"), basename(original$path))
+settings <- readLines(file.path(saved, "settings.txt"))
+stopifnot(any(grepl("Seals: AquaX, Current > 0.", settings, fixed = TRUE)))
 files <- read.csv(file.path(saved, "input_files.csv"))
 stopifnot(nrow(files) == 15, !anyDuplicated(files$path),
           identical(files$path[1:7], original$path[index]),

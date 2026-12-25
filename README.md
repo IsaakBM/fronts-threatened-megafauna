@@ -16,13 +16,14 @@ This repository contains the R workflow, figures and tables for the full paper.
 
 ## Full-paper analysis
 
-The [species manifest](outputs/provenance/fronts-analysis-106-f0cd107/exposure/species_manifest.csv)
+The [species manifest](outputs/provenance/fronts-analysis-106-1237b03/exposure/species_manifest.csv)
 lists 107 species. The data-prep repository supplied 106 maps, covering
 66 AquaX species and 40 seabirds with BirdLife ranges. The Australian
 Sea Lion is awaiting a range model. We retained all 106 maps, including
 four with no positive recorded effort from the assigned gears.
 
-For each 0.05° cell, we count the species whose mapped range overlaps
+AquaX ranges include only cells with `Current > 0`. The BirdLife ranges
+use the original polygons. For each 0.05° cell, we count the species whose mapped range overlaps
 positive recorded fishing hours from their assigned gears. The counts
 describe potential spatial exposure. See the [manuscript crosswalk](docs/manuscript_crosswalk.md)
 for the definitions, denominators and results.

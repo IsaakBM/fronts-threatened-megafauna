@@ -2,11 +2,12 @@
 
 - The current analysis takes explicit paths to the verified working species
   batch. The [formal release pin](full_paper_data_handoff.md) is pending.
-- The [species manifest](../outputs/provenance/fronts-analysis-106-f0cd107/exposure/species_manifest.csv)
+- The [species manifest](../outputs/provenance/fronts-analysis-106-1237b03/exposure/species_manifest.csv)
   records the range sources and gear assignments used for the paper. The
   original IUCN assessment snapshot remains to be documented. The Australian
   Sea Lion has no range model in this batch.
-- The AquaX footprint includes zero suitability wherever `Current` is present.
+- AquaX ranges include positive `Current` scores only. Exact zeros and
+  missing scores fall outside the range.
   Positive recorded hours define exposure. A zero within range can mean
   recorded zero hours or no record for the assigned gears. These data
   describe potential spatial exposure and cannot establish biological

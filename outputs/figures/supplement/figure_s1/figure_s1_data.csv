@@ -1,5 +1,5 @@
 "latitude_band","front_zone","ocean_cells","ocean_area_km2"
-"global","thermal_only",1962520,46815113.6287696
-"global","velocity_only",1590106,34700363.2189719
-"global","both",779449,17012501.3893177
-"global","neither",12921774,263052317.865165
+"global","thermal_only",1962520,46815113.6287457
+"global","velocity_only",1590106,34700363.2189641
+"global","both",779449,17012501.3893218
+"global","neither",12921774,263052317.865144

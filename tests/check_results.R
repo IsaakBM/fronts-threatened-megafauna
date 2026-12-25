@@ -10,7 +10,7 @@
 #    against the files retained from the 106-species analysis.
 #
 #  Inputs
-#    The tracked products and provenance for fronts-analysis-106-f0cd107.
+#    The tracked products and provenance for fronts-analysis-106-1237b03.
 #
 #  Outputs
 #    Report differences to the console. Read all products in place.
@@ -23,7 +23,7 @@ source("R/roadmap_analysis.R")
 
 # --- 1) Verify the recorded files and the shared inputs to Steps 07 and 09 ----
 
-run_dir <- "outputs/provenance/fronts-analysis-106-f0cd107"
+run_dir <- "outputs/provenance/fronts-analysis-106-1237b03"
 checks <- read.table(file.path(run_dir, "SHA256SUMS"), colClasses = "character",
                      col.names = c("sha256", "path"))
 stopifnot(nrow(checks) == 28, !anyDuplicated(checks$path))
@@ -60,6 +60,9 @@ stopifnot(
   identical(manifest$scientific_name[!complete], "Neophoca cinerea"),
   manifest$status[!complete] == "pending_range",
   identical(manifest$scientific_name[complete], qc$scientific_name),
+  identical(qc$aquax_range_rule, manifest$aquax_range_rule[complete]),
+  all(qc$aquax_range_rule[qc$range_source == "AquaX"] == "positive"),
+  all(is.na(qc$aquax_range_rule[qc$range_source == "BirdLife"])),
   sum(qc$range_source == "AquaX") == 66, sum(qc$range_source == "BirdLife") == 40,
   sum(qc$positive_cells > 0) == 102,
   setequal(qc$scientific_name[qc$positive_cells == 0], zero)
@@ -100,9 +103,9 @@ line <- settings[startsWith(settings, label)]
 stopifnot(length(line) == 1L)
 breaks <- as.numeric(strsplit(substring(line, nchar(label) + 1L), ", ")[[1]])
 stopifnot(
-  identical(breaks, c(1, 15, 18, 23, 43)),
+  identical(breaks, c(1, 14, 17, 21, 43)),
   all(high$upper_quartile_cutoff == breaks[4]),
-  all(high$minimum_high_exposure_species == 24)
+  all(high$minimum_high_exposure_species == 22)
 )
 
 # The original area CSV omits the upper-class areas. Recover only those
@@ -127,11 +130,11 @@ stopifnot(isTRUE(all.equal(comparison, high, tolerance = 1e-8)))
 global <- subset(comparison, front_definition == "union" & latitude_band == "global")
 stopifnot(
   nrow(global) == 1,
-  round(global$inside_ocean_area_high_exposure_pct, 2) == 15.99,
-  round(global$outside_ocean_area_high_exposure_pct, 2) == 10.00,
-  round(global$high_exposure_inside_to_outside_ratio, 6) == 1.598653,
-  round(global$high_exposure_relative_difference_pct, 2) == 59.87,
+  round(global$inside_ocean_area_high_exposure_pct, 2) == 17.97,
+  round(global$outside_ocean_area_high_exposure_pct, 2) == 11.67,
+  round(global$high_exposure_inside_to_outside_ratio, 6) == 1.539009,
+  round(global$high_exposure_relative_difference_pct, 2) == 53.90,
   round(global$share_of_ocean_area_inside_fronts_pct, 2) == 27.25,
-  round(global$share_of_high_exposure_area_inside_fronts_pct, 2) == 37.45
+  round(global$share_of_high_exposure_area_inside_fronts_pct, 2) == 36.57
 )
-message("PASS  Figure 1 upper class and global high-exposure ratio of 1.598653")
+message("PASS  Figure 1 upper class and global high-exposure ratio of 1.539009")
